@@ -13,7 +13,7 @@ Thor:Src okennedy$ sbt
 Useful SBT commands:
 * `compile`: Build all scala and java source files
 * `package`: As compile, but also build a jar file 
-* `run [args]`: Run mimir from within SBT's interactive mode (you can also use `./bin/mimir`)
+* `run [args]`: Run mimir from within SBT's interactive mode (you can also use `./bin/mimir` to run the code outside of SBT)
 * `parser`: Run javacc to build java files for the mimir branch of JSqlParser.
 * `test`: Compile and run all unit tests
 * `testQuick`: Compile and run all unit tests affected by the most recent set of changes
