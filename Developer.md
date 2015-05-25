@@ -35,16 +35,19 @@ SBT also has an auto-run mode that watches the `src` directory for changes and a
 
 ### Code Organization
 
-* `src/main/scala/mimir/Mimir.java` : The console UI for Mimir.  The View in the MVC model.
-* `src/main/scala/mimir/Database.java` : The central hub of Mimir.  The Controller in the MVC model.
-* `src/main/scala/mimir/algebra` : ASTs for Relational Algebra (Operator), and Primitive-Valued Expressions (Expression)
-* `src/main/scala/mimir/ctables` : An abstraction layer for representing, rewriting, and analyzing Virtual C-Tables (see also lenses).
-* `src/main/scala/mimir/lenses` : An implementation of the lens abstraction: A CTable + One or more Models.
-* `src/main/scala/mimir/exec` : Logic for compiling and evaluating queries
-* `src/main/scala/mimir/parser` : Logic for parsing text expressions
-* `src/main/scala/mimir/sql` : Connectors for interfacing between traditional SQL and Mimir RA
-* `src/main/scala/mimir/util` : Random utility classes.
-* `src/main/java/mimir` : Legacy and Connector code for machine learning tools and JSqlParser
+In the `src/main` Directory
+
+* `/scala/mimir`
+   * `/Mimir.java` : The console UI for Mimir.  The View in the MVC model.
+   * `/Database.java` : The central hub of Mimir.  The Controller in the MVC model.
+   * `/algebra` : ASTs for Relational Algebra (Operator), and Primitive-Valued Expressions (Expression)
+   * `/ctables` : An abstraction layer for representing, rewriting, and analyzing Virtual C-Tables (see also lenses).
+   * `/lenses` : An implementation of the lens abstraction: A CTable + One or more Models.
+   * `/exec` : Logic for compiling and evaluating queries
+   * `/parser` : Logic for parsing text expressions
+   * `/sql` : Connectors for interfacing between traditional SQL and Mimir RA
+   * `/util` : Random utility classes.
+* `/java/mimir` : Legacy and Connector code for machine learning tools and JSqlParser
 
 ### Best Practices for Debugging
 
