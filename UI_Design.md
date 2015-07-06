@@ -12,10 +12,14 @@ A nifty way to show off the power of Mimir would be to be able to just drop a CS
 
 Questions 3 and 4 seem like the easiest to answer up front through a new type-inference lens.
 
-### Log Parsing
+### Log Parsing Lens
 
 A lens for log parsing ... basically a list of pairs of regular expressions and projection terms that build a relation.
 
-### JSON Parsing
+### JSON Parsing Lens
 
 A generalization of the schema matching lens that coerces a table of JSON objects into a fixed schema.
+
+### State Machine Lens
+
+Encode a state machine (somehow?) that operates over sequences of records (e.g., for record linkage).  Error states or invalid final states trigger new variables.
