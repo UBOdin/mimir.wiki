@@ -1,24 +1,21 @@
-## Goals
 
-#### Stage 1: The presence of uncertainty
+## Things to Explore
 
-The interface must be able to convey to the user the presence of uncertainty in an output:
-* A cell is uncertain
-* A row has < 100% confidence
-* There are omitted rows in the output
+### Bootstrapped File Import
 
-Ronny's asterisk notation is ideal here, and the current design annotates cells, rows, and tables with an asterisk if any uncertainty is present.
+A nifty way to show off the power of Mimir would be to be able to just drop a CSV file onto Mimir and be able to start asking questions about it.  As it stands, it seems like there are a few challenges in doing so...
 
-#### Stage 2: Drilling down into the hows and whys
+1. Is there a header row?  Should row 1 define the attribute names?
+2. If there is no header row, how are the attribute names assigned?
+3. What are the types of each attribute?
+4. What happens to attribute values that don't conform to the proposed spec.
 
-The level of uncertainty in the query result can be captured by any of the following:
-* Uncertain/Missing rows
-   * Confidence level.  
-   * Confidence entropy.
-* Attributes
-   * Absolute Bounds
-   * epsilon-delta Bounds
-   * Variance
+Questions 3 and 4 seem like the easiest to answer up front through a new type-inference lens.
 
-These values are harder to compute, and it may be wise to defer actually trying to compute them until the analyst explicitly asks.  How then, on a command-line interface, does a user actually explicitly ask about a specific row?  How about we put in row IDs and the user can ask about specific RowID+Column pairs?
+### Log Parsing
 
+A lens for log parsing ... basically a list of pairs of regular expressions and projection terms that build a relation.
+
+### JSON Parsing
+
+A generalization of the schema matching lens that coerces a table of JSON objects into a fixed schema.
