@@ -12,6 +12,10 @@ A nifty way to show off the power of Mimir would be to be able to just drop a CS
 
 Questions 3 and 4 seem like the easiest to answer up front through a new type-inference lens.
 
+### Design an End-to-end test case
+
+Come up with a question, figure out how it would be solved end-to-end in Mimir.
+
 ### Log Parsing Lens
 
 A lens for log parsing ... basically a list of pairs of regular expressions and projection terms that build a relation.
