@@ -33,9 +33,9 @@ SBT also has an auto-run mode that watches the `src` directory for changes and a
 2. Waiting for source changes... (press enter to interrupt)
 ```
 
-### Code Organization
+### Code Organization 
 
-In the `src/main` Directory
+In the `mimircore/src/main` Directory
 
 * `/scala/mimir`
    * `/Mimir.java` : The console UI for Mimir.  The View in the MVC model.
