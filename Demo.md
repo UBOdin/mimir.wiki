@@ -1,0 +1,41 @@
+## Overview of the data
+
+Here, we have some messy data.  We've got a "product information" dataset and several "product review" datasets.  The product information dataset is missing some critical information, and the product review datasets have different schemas... and some mistyped data too, but let's leave that off for now.
+
+## Loading the data
+
+**Drag CSV files into the database**
+
+I've just loaded the data into my database, creating some new tables.  A few things just happened transparently.  In order to build the tables, Mimir needed some schema information.  It got attribute names from the CSV header line, but has no type information.  
+
+**Show the schema of the loaded tables**
+
+Still, it was able to make some educated guesses.  It currently thinks that **XXXAttributeXXX** is a **XXXTypeXXX**, based on the contents of the column.  When we query the data, it will try to cast all of the data in that field to the type it guessed... I hope it guessed right.  
+
+## Cleaning the data
+
+We know a few things about the dataset.  We know that the product dataset is missing some attributes, and we know that the product review datasets need to be linked together under a common schema.  Let's handle these one at a time.
+
+**Create a Domain-Constraint-Repair lens for the product table**
+
+We just cleaned the product dataset.  Magic, right?
+
+**Create a Schema-Matching lens for the product review dataset(s)**
+
+We just merged the review datasets.  The database is making some assumptions about how to merge things together.  These are best-guess efforts, so I really hope that none of them turn out wrong...
+
+## Querying the data
+
+Ok.  Let's say I want to put together a promotion... I want to find some of the most highly reviewed phones we have to offer.  
+
+**Run a simple join query**
+
+Cool.  Results... oh, but wait, what are these red records?  
+
+**Mouseover**
+
+Oh... this result is based on a guess about prices in the product data.  And this one is based on a guess about the type of product, and this one on the review...  
+
+## Fixing the data
+
+**Demo the 'fix' button**
