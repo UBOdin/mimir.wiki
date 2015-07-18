@@ -2,6 +2,8 @@
 
 Here, we have some messy data.  We've got a "product information" dataset and several "product review" datasets.  The product information dataset is missing some critical information, and the product review datasets have different schemas... and some mistyped data too, but let's leave that off for now.
 
+![](https://github.com/sophieyoung717/mimir/blob/master/data.png)
+
 ## Loading the data
 
 **Drag CSV files into the database**
@@ -28,7 +30,6 @@ Still, it was able to make some educated guesses.  It currently thinks that **XX
 ## Cleaning the data
 
 We know a few things about the dataset.  We know that the product dataset is missing some attributes, and we know that the product review datasets need to be linked together under a common schema.  Let's handle these one at a time.
-![](https://github.com/sophieyoung717/mimir/blob/master/data.png)
 
 **Create a Domain-Constraint-Repair lens for the product table**
 
