@@ -8,17 +8,23 @@ Here, we have some messy data.  We've got a "product information" dataset and se
 
 I've just loaded the data into my database, creating some new tables.  A few things just happened transparently.  In order to build the tables, Mimir needed some schema information.  It got attribute names from the CSV header line, but has no type information.  
 
-Product(id, name, brand, category)
-Ratings1(pid, rating, review_ct)
-Ratings2(pid, evaluation, num_ratings)
+* Product(id, name, brand, category)
+
+* Ratings1(pid, rating, review_ct)
+
+* Ratings2(pid, evaluation, num_ratings)
+
 
 **Show the schema of the loaded tables**
 
 Still, it was able to make some educated guesses.  It currently thinks that **XXXAttributeXXX** is a **XXXTypeXXX**, based on the contents of the column.  When we query the data, it will try to cast all of the data in that field to the type it guessed... I hope it guessed right.  
 
-create table Product(id number, name varchar, brand varchar, category varchar)
-create table Ratings1(pid number, rating number, review_ct number)
-create table Ratings2(pid number, evaluation number, num_ratings number)
+* create table Product(id number, name varchar, brand varchar, category varchar)
+
+* create table Ratings1(pid number, rating number, review_ct number)
+
+* create table Ratings2(pid number, evaluation number, num_ratings number)
+
 ## Cleaning the data
 
 We know a few things about the dataset.  We know that the product dataset is missing some attributes, and we know that the product review datasets need to be linked together under a common schema.  Let's handle these one at a time.
