@@ -28,12 +28,24 @@ Still, it was able to make some educated guesses.  It currently thinks that **XX
 ## Cleaning the data
 
 We know a few things about the dataset.  We know that the product dataset is missing some attributes, and we know that the product review datasets need to be linked together under a common schema.  Let's handle these one at a time.
+![](https://github.com/sophieyoung717/mimir/blob/master/data.png)
 
 **Create a Domain-Constraint-Repair lens for the product table**
+
+`CREATE LENS SaneProduct AS SELECT * FROM Product`
+
+             `USING DOMAIN_REPAIR( category string NOT NULL,brand string NOT NULL );`
+
 
 We just cleaned the product dataset.  Magic, right?
 
 **Create a Schema-Matching lens for the product review dataset(s)**
+
+ `CREATE LENS MatchedRatings2 AS SELECT * FROM Ratings2`
+
+              `USING SCHEMA_MATCHING( pid string, ..., rating float,review_ct float, NO LIMIT );`
+
+ `CREATE VIEW AllRatings AS SELECT * FROM MatchedRatings2 UNION SELECT * FROM Ratings1;`
 
 We just merged the review datasets.  The database is making some assumptions about how to merge things together.  These are best-guess efforts, so I really hope that none of them turn out wrong...
 
@@ -43,11 +55,19 @@ Ok.  Let's say I want to put together a promotion... I want to find some of the 
 
 **Run a simple join query**
 
-Cool.  Results... oh, but wait, what are these red records?  
+`SELECT p.pid, p.category, r.rating, r.review_ct`
+
+`FROM AllRatings r NATURAL JOIN Product p`
+
+`WHERE p.category IN (`phone',`TV') OR r.rating > 4`
+
+Cool.  Results... oh, but wait, what are these star records?  
+
+![](https://github.com/sophieyoung717/mimir/blob/master/result.png)
 
 **Mouseover**
 
-Oh... this result is based on a guess about prices in the product data.  And this one is based on a guess about the type of product, and this one on the review...  
+Oh... this result is based on a guess about rating in the product data.  And this one is based on a guess about the type of product, and this one on the review...  
 
 ## Fixing the data
 
