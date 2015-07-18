@@ -33,20 +33,20 @@ We know a few things about the dataset.  We know that the product dataset is mis
 
 **Create a Domain-Constraint-Repair lens for the product table**
 
-`CREATE LENS SaneProduct AS SELECT * FROM Product`
+`CREATE LENS SaneProduct AS SELECT * FROM Product `
 
-             `USING DOMAIN_REPAIR( category string NOT NULL,brand string NOT NULL );`
+`USING DOMAIN_REPAIR( category string NOT NULL,brand string NOT NULL );`
 
 
 We just cleaned the product dataset.  Magic, right?
 
 **Create a Schema-Matching lens for the product review dataset(s)**
 
- `CREATE LENS MatchedRatings2 AS SELECT * FROM Ratings2`
+  `CREATE LENS MatchedRatings2 AS SELECT * FROM Ratings2`
+             
+  `USING SCHEMA_MATCHING( pid string, ..., rating float,review_ct float, NO LIMIT );`
 
-              `USING SCHEMA_MATCHING( pid string, ..., rating float,review_ct float, NO LIMIT );`
-
- `CREATE VIEW AllRatings AS SELECT * FROM MatchedRatings2 UNION SELECT * FROM Ratings1;`
+  `CREATE VIEW AllRatings AS SELECT * FROM MatchedRatings2 UNION SELECT * FROM Ratings1;`
 
 We just merged the review datasets.  The database is making some assumptions about how to merge things together.  These are best-guess efforts, so I really hope that none of them turn out wrong...
 
