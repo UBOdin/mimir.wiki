@@ -65,7 +65,7 @@ Ok.  Let's say I want to put together a promotion... I want to find some of the 
 ```
 
 SELECT p.pid, p.category, r.rating, r.review_ct
-FROM typedratings1 r NATURAL JOIN SaneProduct p
+FROM typedratings1 r JOIN Product p
 WHERE p.category IN (`phone',`TV') OR r.rating > 4;
 ```
 
