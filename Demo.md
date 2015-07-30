@@ -40,9 +40,6 @@ We know a few things about the dataset.  We know that the product dataset is mis
 
 ```
 CREATE LENS SaneProduct AS SELECT * FROM Product
-```
-
-```
 WITH MISSING_VALUE( category string NOT NULL,brand string NOT NULL );
 ```
 
