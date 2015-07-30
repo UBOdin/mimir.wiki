@@ -18,9 +18,13 @@ I have product data in my database already. I've just loaded the ratings data in
 
 Still, it was able to make some educated guesses.  It currently thinks that **XXXAttributeXXX** is a **XXXTypeXXX**, based on the contents of the column.  When we query the data, it will try to cast all of the data in that field to the type it guessed... I hope it guessed right.  
 
-`CREATE LENS typed_ratings1 AS SELECT * FROM Ratings1 WITH TYPE_INFERENCE(null);`
+```
+CREATE LENS typed_ratings1 AS SELECT * FROM Ratings1 WITH TYPE_INFERENCE(null);
+```
 
-`CREATE LENS typed_ratings2 AS SELECT * FROM Ratings2 WITH TYPE_INFERENCE(null);`
+```
+CREATE LENS typed_ratings2 AS SELECT * FROM Ratings2 WITH TYPE_INFERENCE(null);
+```
 
 Then the tables were created in the database, they look like:
  
@@ -34,19 +38,26 @@ We know a few things about the dataset.  We know that the product dataset is mis
 
 **Create a Domain-Constraint-Repair lens for the product table**
 
-`CREATE LENS SaneProduct AS SELECT * FROM Product ``
+```
+CREATE LENS SaneProduct AS SELECT * FROM Product
+```
 
-`WITH MISSING_VALUE( category string NOT NULL,brand string NOT NULL );``
+```
+WITH MISSING_VALUE( category string NOT NULL,brand string NOT NULL );
+```
 
 We just cleaned the product dataset.  Magic, right?
 
 **Create a Schema-Matching lens for the product review dataset(s)**
 
-  `CREATE LENS Matched AS SELECT * FROM typed_ratings2`
-             
-  `WITH SCHEMA_MATCHING ( pid string, rating float, review_ct float);`
+```
+CREATE LENS Matched AS SELECT * FROM typed_ratings2
+WITH SCHEMA_MATCHING ( pid string, rating float, review_ct float);
+```
 
-  `CREATE VIEW AllRatings AS SELECT * FROM Matched UNION SELECT * FROM typed_ratings1;`
+```
+CREATE VIEW AllRatings AS SELECT * FROM Matched UNION SELECT * FROM typed_ratings1;
+```
 
 We just merged the review datasets.  The database is making some assumptions about how to merge things together.  These are best-guess efforts, so I really hope that none of them turn out wrong...
 
@@ -56,11 +67,11 @@ Ok.  Let's say I want to put together a promotion... I want to find some of the 
 
 **Run a simple join query**
 
-`SELECT p.pid, p.category, r.rating, r.review_ct`
-
-`FROM AllRatings r NATURAL JOIN SaneProduct p`
-
-`WHERE p.category IN (`phone',`TV') OR r.rating > 4`;
+```
+SELECT p.pid, p.category, r.rating, r.review_ct
+FROM AllRatings r NATURAL JOIN SaneProduct p
+WHERE p.category IN (`phone',`TV') OR r.rating > 4;
+```
 
 Cool.  Results... oh, but wait, what are these star records?  
 
