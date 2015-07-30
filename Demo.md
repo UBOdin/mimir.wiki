@@ -54,10 +54,6 @@ CREATE LENS Matched AS SELECT * FROM typedratings2
 WITH SCHEMA_MATCHING ( pid string, rating float, review_ct float);
 ```
 
-```
-SELECT * FROM Matched UNION SELECT * FROM typedratings1;
-```
-
 We just merged the review datasets.  The database is making some assumptions about how to merge things together.  These are best-guess efforts, so I really hope that none of them turn out wrong...
 
 ## Querying the data
@@ -67,8 +63,9 @@ Ok.  Let's say I want to put together a promotion... I want to find some of the 
 **Run a simple join query**
 
 ```
+
 SELECT p.pid, p.category, r.rating, r.review_ct
-FROM AllRatings r NATURAL JOIN SaneProduct p
+FROM typedratings1 r NATURAL JOIN SaneProduct p
 WHERE p.category IN (`phone',`TV') OR r.rating > 4;
 ```
 
