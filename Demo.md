@@ -63,6 +63,11 @@ Ok.  Let's say I want to put together a promotion... I want to find some of the 
 **Run a simple join query**
 
 ```
+create lens finaldata as SELECT * FROM typedratings1, product where typedratings1.pid = product.id with missing_value('rating')
+```
+
+
+```
 
 SELECT p.pid, p.category, r.rating, r.review_ct
 FROM typedratings1 r JOIN Product p
