@@ -1,6 +1,6 @@
 ## Overview of the data
 
-Here, we have some messy data.  We've got a "product information" dataset and several "product review" datasets.  The product information dataset is missing some critical information, and the product review datasets have different schemas... and some mistyped data too, but let's leave that off for now.
+Here, we have some messy data.  We have a "product information" dataset and have got several "product review" datasets.  The product information dataset is missing some critical information, and the product review datasets have different schemas... and some mistyped data too, but let's leave that off for now.
 
 ![](https://github.com/sophieyoung717/mimir/blob/master/data.png)
 
@@ -8,24 +8,25 @@ Here, we have some messy data.  We've got a "product information" dataset and se
 
 **Drag CSV files into the database**
 
-I've just loaded the data into my database, creating some new tables.  A few things just happened transparently.  In order to build the tables, Mimir needed some schema information.  It got attribute names from the CSV header line, but has no type information.  
-
-* Product(id, name, brand, category)
+I have product data in my database already. I've just loaded the ratings data into my database, creating some new tables.  A few things just happened transparently.  In order to build the tables, Mimir needed some type and schema information.  It got attribute names from the CSV header line, but has no type information.  
 
 * Ratings1(pid, rating, review_ct)
 
 * Ratings2(pid, evaluation, num_ratings)
 
-
-**Show the schema of the loaded tables**
+**Show the loaded tables**
 
 Still, it was able to make some educated guesses.  It currently thinks that **XXXAttributeXXX** is a **XXXTypeXXX**, based on the contents of the column.  When we query the data, it will try to cast all of the data in that field to the type it guessed... I hope it guessed right.  
 
-* create table Product(id number, name varchar, brand varchar, category varchar)
+`CREATE LENS typed_ratings1 AS SELECT * FROM Ratings1 WITH TYPE_INFERENCE(null);`
 
-* create table Ratings1(pid number, rating number, review_ct number)
+`CREATE LENS typed_ratings2 AS SELECT * FROM Ratings2 WITH TYPE_INFERENCE(null);`
 
-* create table Ratings2(pid number, evaluation number, num_ratings number)
+Then the tables were created in the database, they look like:
+ 
+* typed_ratings1(pid number, rating number, review_ct number)
+
+* typed_ratings2(pid number, evaluation number, num_ratings number)
 
 ## Cleaning the data
 
@@ -33,20 +34,19 @@ We know a few things about the dataset.  We know that the product dataset is mis
 
 **Create a Domain-Constraint-Repair lens for the product table**
 
-`CREATE LENS SaneProduct AS SELECT * FROM Product `
+`CREATE LENS SaneProduct AS SELECT * FROM Product ``
 
-`USING DOMAIN_REPAIR( category string NOT NULL,brand string NOT NULL );`
-
+`WITH MISSING_VALUE( category string NOT NULL,brand string NOT NULL );``
 
 We just cleaned the product dataset.  Magic, right?
 
 **Create a Schema-Matching lens for the product review dataset(s)**
 
-  `CREATE LENS MatchedRatings2 AS SELECT * FROM Ratings2`
+  `CREATE LENS Matched AS SELECT * FROM typed_ratings2`
              
-  `USING SCHEMA_MATCHING( pid string, ..., rating float,review_ct float, NO LIMIT );`
+  `WITH SCHEMA_MATCHING ( pid string, rating float, review_ct float);`
 
-  `CREATE VIEW AllRatings AS SELECT * FROM MatchedRatings2 UNION SELECT * FROM Ratings1;`
+  `CREATE VIEW AllRatings AS SELECT * FROM Matched UNION SELECT * FROM typed_ratings1;`
 
 We just merged the review datasets.  The database is making some assumptions about how to merge things together.  These are best-guess efforts, so I really hope that none of them turn out wrong...
 
@@ -58,7 +58,7 @@ Ok.  Let's say I want to put together a promotion... I want to find some of the 
 
 `SELECT p.pid, p.category, r.rating, r.review_ct`
 
-`FROM AllRatings r NATURAL JOIN Product p`
+`FROM AllRatings r NATURAL JOIN SaneProduct p`
 
 `WHERE p.category IN (`phone',`TV') OR r.rating > 4`;
 
