@@ -55,7 +55,7 @@ WITH SCHEMA_MATCHING ( pid string, rating float, review_ct float);
 ```
 
 ```
-CREATE VIEW AllRatings AS SELECT * FROM Matched UNION SELECT * FROM typedratings1;
+SELECT * FROM Matched UNION SELECT * FROM typedratings1;
 ```
 
 We just merged the review datasets.  The database is making some assumptions about how to merge things together.  These are best-guess efforts, so I really hope that none of them turn out wrong...
