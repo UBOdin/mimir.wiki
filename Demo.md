@@ -19,20 +19,20 @@ I have product data in my database already. I've just loaded the ratings data in
 Still, it was able to make some educated guesses.  It currently thinks that **XXXAttributeXXX** is a **XXXTypeXXX**, based on the contents of the column.  When we query the data, it will try to cast all of the data in that field to the type it guessed... I hope it guessed right.  
 
 ```
-CREATE LENS typed_ratings1 AS SELECT * FROM Ratings1 
+CREATE LENS typedratings1 AS SELECT * FROM Ratings1 
 WITH TYPE_INFERENCE(null);
 ```
 
 ```
-CREATE LENS typed_ratings2 AS SELECT * FROM Ratings2 
+CREATE LENS typedratings2 AS SELECT * FROM Ratings2 
 WITH TYPE_INFERENCE(null);
 ```
 
 Then the tables were created in the database, they look like:
  
-* typed_ratings1(pid number, rating number, review_ct number)
+* typedratings1(pid number, rating number, review_ct number)
 
-* typed_ratings2(pid number, evaluation number, num_ratings number)
+* typedratings2(pid number, evaluation number, num_ratings number)
 
 ## Cleaning the data
 
@@ -50,12 +50,12 @@ We just cleaned the product dataset.  Magic, right?
 **Create a Schema-Matching lens for the product review dataset(s)**
 
 ```
-CREATE LENS Matched AS SELECT * FROM typed_ratings2
+CREATE LENS Matched AS SELECT * FROM typedratings2
 WITH SCHEMA_MATCHING ( pid string, rating float, review_ct float);
 ```
 
 ```
-CREATE VIEW AllRatings AS SELECT * FROM Matched UNION SELECT * FROM typed_ratings1;
+CREATE VIEW AllRatings AS SELECT * FROM Matched UNION SELECT * FROM typedratings1;
 ```
 
 We just merged the review datasets.  The database is making some assumptions about how to merge things together.  These are best-guess efforts, so I really hope that none of them turn out wrong...
