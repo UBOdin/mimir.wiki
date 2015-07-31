@@ -51,7 +51,7 @@ We just cleaned the product dataset.  Magic, right?
 
 ```
 CREATE LENS Matched AS SELECT * FROM typedratings2
-WITH SCHEMA_MATCHING ( pid string, rating float, review_ct float);
+WITH SCHEMA_MATCHING ( pid, string, rating, float, review_ct, float);
 ```
 
 We just merged the review datasets.  The database is making some assumptions about how to merge things together.  These are best-guess efforts, so I really hope that none of them turn out wrong...
