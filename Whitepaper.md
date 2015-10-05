@@ -135,6 +135,52 @@ P34235 | 4.5        | 100
 
 It looks like `ratings` is missing some data, and `ratings2` has a mismatched schema.  Alice creates a **Missing Value** lens for the former, and a **Schema Matching** lens for the latter.
 
+```
+CREATE LENS ratings1clean AS SELECT * FROM ratings1 
+  USING MISSING_VALUE('rating');
+CREATE LENS ratings2clean AS SELECT * FROM ratings2 
+  USING SCHEMA_MATCH(pid string, rating float, review_ct int);
+CREATE VIEW allratings AS 
+  SELECT * FROM ratings1clean UNION ALL ratings2clean;
+SELECT * FROM allratings;
+```
+pid       | rating     | review_ct
+--------- | ---------- | ---------
+P123      | 4.5        | 50
+P124      | 4          | 100
+P125_*_   | 3_*_       | 50_*_
+P2345     | 4_*_       | 245
+P34234_*_ | 5_*_       | 245_*_
+P34235_*_ | 4.5_*_     | 100_*_
+
+Now she's getting somewhere.  Alice combines this new information with what she had before.
+
+```
+SELECT name, rating, category FROM allratings r, products p WHERE p.id = r.pid;
+```
+ name              | rating     | category  | notes
+------------------ | ---------- | --------- | -----
+Apple 6s, White    | 4.5        | phone     | 
+Apple 5s, Black    | 4          | phone     | 
+Samsung Note2      | 3_*_       | phone     | _*_
+Sony to inches     | 4_*_       | laptop_*_ | 
+Dell, Intel 4 core | 5_*_       | laptop    | _*_
+HP, AMD 2 core     | 4.5_*_     | laptop    | _*_
+
+Alice decides to explore moderately rated laptops:
+
+```
+SELECT name FROM allratings r, products p 
+  WHERE p.id = r.pid AND p.category = 'laptop'
+    AND r.rating <= 4.5 AND r.rating >= 4.0
+```
+ name              | notes
+------------------ | -----
+Sony to inches     | _*_
+HP, AMD 2 core     | _*_
+
+
+
 ## Technology
 
 ![DCR Lens](http://odin.cse.buffalo.edu/wp-content/uploads/2015/10/DCRLens.png)
