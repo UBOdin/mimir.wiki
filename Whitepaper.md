@@ -32,13 +32,14 @@ lens :=  CREATE LENS _name_
             AS _query_
             USING _model_
    
-_model_ := MISSING_VALUE(_col_ [, _col_ [, ...]])
-         | SCHEMA_MATCHING(_col_ _type_ [, _col_ _type_ [, ...]])
-         | TYPE_INFERENCE()
-         | ARCHIVAL(_period_)
-         | DOMAIN_CONSTRAINT(_col1_ _constraint_ [, _col_ _constraint_ [, ...]])
-         | XML_EXTRACT(_xmlschema_)
-         | MARKOV(.?.)         
+_model_ := 
+ | MISSING_VALUE(_col_ [, _col_ [, ...]])
+ | SCHEMA_MATCHING(_col_ _type_ [, _col_ _type_ [, ...]])
+ | TYPE_INFERENCE()
+ | ARCHIVAL(_period_)
+ | DOMAIN_CONSTRAINT(_col1_ _constraint_ [, _col_ _constraint_ [, ...]])
+ | XML_EXTRACT(_xmlschema_)
+ | MARKOV(.?.)         
 ```
 
 Lenses are a family of data processing components that model knowledge.  A lens can be queried as a normal relational table or view; The contents of the lens depend on the specific type of lens `_model_` being applied.  Mimir presently includes lenses for three common ETL tasks, and we are rapidly developing new lenses.  Each lens takes a SQL `_query_` as input and applies a specific data transformation to the result:
