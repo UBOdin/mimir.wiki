@@ -64,8 +64,13 @@ The Mimir GUI further streamlines the process of lens creation through several l
 
 Query results in Mimir are highlighted in red if the result is uncertain.  That is, a result is highlighted if it is affected in any way by data being manipulated by a lens.  For additional information, you may click on any uncertain row or cell to EXPLAIN it.  
 
+![Mimir's EXPLAIN feature](http://odin.cse.buffalo.edu/wp-content/uploads/2015/10/MimirExplain.png)
 
+The EXPLAIN popup contains two areas: Quantitative statistics and qualitative explanations.
 
+At the top are a set of quantitative statistics about the value's uncertainty.  The precise set of statistics presented varies based on the value's type. Generally, they include at least one numerical measure of Mimir's confidence in the quality of the value such as variance or entropy, and one measure of the level of variation in the result values such as sample values or a confidence interval.
+
+Below are qualitative explanations of why the value is uncertain.  (what follows has not been implemented yet:) Explanations are ranked in terms of their contribution to the uncertainty of the value.  Each explanation is associated with both an 'Accept' and a 'Fix' button.  Clicking 'Accept' acknowledges the explanation. If no unacknowledged sources of uncertainty affect the result, its highlight color changes to green.  Clicking 'Fix' brings up a Lens-specific dialog box that allows you to override how the Lens chose to repair the value in question.
 
 ## Example Applications
 
