@@ -35,11 +35,14 @@ SBT also has an auto-run mode that watches the `src` directory for changes and a
 
 ### Code Organization 
 
+Mimir has a web-based GUI built on top of the Play Framework in addition to a console interface. The root folder therefore reflects a typical Play project. The core Mimir project resides explicitly within the `mimircore` sub-module.
+
 In the `mimircore/src/main` Directory
 
 * `/scala/mimir`
    * `/Mimir.java` : The console UI for Mimir.  The View in the MVC model.
    * `/Database.java` : The central hub of Mimir.  The Controller in the MVC model.
+   * `/WebAPI.java` : API for the web controllers to interface with mimircore. 
    * `/algebra` : ASTs for Relational Algebra (Operator), and Primitive-Valued Expressions (Expression)
    * `/ctables` : An abstraction layer for representing, rewriting, and analyzing Virtual C-Tables (see also lenses).
    * `/lenses` : An implementation of the lens abstraction: A CTable + One or more Models.
@@ -48,6 +51,15 @@ In the `mimircore/src/main` Directory
    * `/sql` : Connectors for interfacing between traditional SQL and Mimir RA
    * `/util` : Random utility classes.
 * `/java/mimir` : Legacy and Connector code for machine learning tools and JSqlParser
+
+A lot of the code in the root directory is boilerplate, therefore files of significance are listed below:
+
+* `/app`
+   * `/controllers/Application.java` : The jumping off point for web code. Contains `Action`s, functions that are called by the framework to serve web requests according to bindings specified in `/conf/routes`.
+   * `/views` : HTML files embedded with dynamic content generating code that specify the HTML content of responses.
+* `/conf`
+   * `/routes` : Mapping of URIs to Actions defined in controller classes.
+* `/public` : JavaScript, CSS and other resources publicly accessible to clients reside here.
 
 ### Best Practices for Debugging
 
