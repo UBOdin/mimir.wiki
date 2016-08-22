@@ -1,11 +1,12 @@
 # User Documentation
 
 * [Mimir Documentation](Whitepaper)
+* [Demo Script](Demo)
 
 # Developer Documentation
 
 * [Development Guidelines](Development)
-* [Demo Script](Demo)
+* [Hacking on the Web UI](Web Interface)
 
 # Ideas
 
