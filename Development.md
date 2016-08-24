@@ -40,7 +40,9 @@ Mimir also has a graphical user interface built using the play framework.  This 
 
 ## Code Organization 
 
-Mimir has a web-based GUI built on top of the Play Framework in addition to a console interface. The root folder therefore reflects a typical Play project. The core Mimir project resides explicitly within the `mimircore` sub-module.
+Mimir is presently organized into two components:
+ * [Mimir-Core](https://github.com/UBOdin/mimir): The main functionality of Mimir, and the Mimir console.
+ * [Mimir-UI](https://github.com/UBOdin/mimir-ui): A GUI built on top of the [Akka Play Framework](https://playframework.com).
 
 #### Mimir-Core
 
