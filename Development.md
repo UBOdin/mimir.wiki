@@ -1,6 +1,6 @@
 Before anything else... **DO NOT COMMIT WITHOUT FIRST RUNNING `sbt test`**
 
-### Compiling the Code
+## Compiling the Code
 
 SBT has an interactive mode.  I suggest using this for development purposes.  Start by running `sbt` with no arguments.
 
@@ -12,37 +12,32 @@ Thor:Src okennedy$ sbt
 
 Useful SBT commands:
 * `compile`: Build all scala and java source files
-* `package`: As compile, but also build a jar file 
-* `run [args]`: Run mimir from within SBT's interactive mode (you can also use `./bin/mimir` to run the code outside of SBT)
-* `parser`: Run javacc to build java files for the mimir branch of JSqlParser.
 * `test`: Compile and run all unit tests
-* `testQuick`: Compile and run all unit tests affected by the most recent set of changes
-* `runTest [testName]`: Run a specific test case
+* `testOnly [testClass]`: Compile and run one test class
+* `run [args]`: Run mimir from within SBT's interactive mode.
+* `parser`: Run javacc to build java files for the mimir branch of JSqlParser.
 
 SBT also has an auto-run mode that watches the `src` directory for changes and auto-runs the relevant commands.  Invoke auto-run mode by prefixing the command to be executed with a tilde:
 ```
-> ~package
+> ~compile
 [success] Total time: 0 s, completed May 25, 2015 12:57:32 PM
 1. Waiting for source changes... (press enter to interrupt)
 [info] Compiling 1 Scala source to /Users/xthemage/Documents/Mimir/Source/target/scala-2.10/classes...
 [warn] there were 1 deprecation warning(s); re-run with -deprecation for details
 [warn] one warning found
-[info] Packaging /Users/xthemage/Documents/Mimir/Source/target/scala-2.10/mimir_2.10-0.1.jar ...
-[info] Done packaging.
 [success] Total time: 1 s, completed May 25, 2015 12:58:09 PM
 2. Waiting for source changes... (press enter to interrupt)
 ```
 
-### Code Organization 
+## Code Organization 
 
 Mimir has a web-based GUI built on top of the Play Framework in addition to a console interface. The root folder therefore reflects a typical Play project. The core Mimir project resides explicitly within the `mimircore` sub-module.
 
-In the `mimircore/src/main` Directory
+#### Mimir-Core
 
 * `/scala/mimir`
    * `/Mimir.java` : The console UI for Mimir.  The View in the MVC model.
    * `/Database.java` : The central hub of Mimir.  The Controller in the MVC model.
-   * `/WebAPI.java` : API for the web controllers to interface with mimircore. 
    * `/algebra` : ASTs for Relational Algebra (Operator), and Primitive-Valued Expressions (Expression)
    * `/ctables` : An abstraction layer for representing, rewriting, and analyzing Virtual C-Tables (see also lenses).
    * `/lenses` : An implementation of the lens abstraction: A CTable + One or more Models.
@@ -52,7 +47,9 @@ In the `mimircore/src/main` Directory
    * `/util` : Random utility classes.
 * `/java/mimir` : Legacy and Connector code for machine learning tools and JSqlParser
 
-A lot of the code in the root directory is boilerplate, therefore files of significance are listed below:
+#### Mimir-UI
+
+A lot of the code in the Mimir-UI directory is boilerplate, therefore files of significance are listed below:
 
 * `/app`
    * `/controllers/Application.java` : The jumping off point for web code. Contains `Action`s, functions that are called by the framework to serve web requests according to bindings specified in `/conf/routes`.
@@ -61,11 +58,11 @@ A lot of the code in the root directory is boilerplate, therefore files of signi
    * `/routes` : Mapping of URIs to Actions defined in controller classes.
 * `/public` : JavaScript, CSS and other resources publicly accessible to clients reside here.
 
-### Interfacing with your code (i.e., Demystifying SBT)
+## FAQ
 
 The [Scala Build Tool](http://www.scala-sbt.org) (SBT) is quite powerful... but that power comes hidden behind a lot of voodoo.  It's hard to unwrap that voodoo to figure out how to do certain things.  The goal of this section is to help you figure out how to do some of the basic things that SBT's documentation isn't particularly clear on.
 
-##### How do I get SBT to do anything?
+#### How do I get SBT to do anything?
 
 Some basic commands to know:
 * `sbt run` compiles and runs the project in the current directory
@@ -85,7 +82,7 @@ thor:mimircore okennedy$ sbt
 ```
 For easy debugging you can also put a tilde (~) in front of `compile`, `test`, `testOnly`, or `run` to have SBT keep re-running the command every time you save a file.  For example `sbt ~compile` will compile the project every time you save a file.
 
-##### How do I get SBT to run *my* code?
+#### How do I get SBT to run *my* code?
 
 You need to test your code.  This is a simple fact.  As you're developing new features for Mimir you're going to want to get SBT to run your code and *just* your code without involving the Mimir command line or graphical UI.  There are several practical ways to do this, but if you're asking this question the the correct (tm) thing to do is to write a new test case.
 
@@ -120,7 +117,7 @@ db.query("SELECT A FROM R").allRows().flatten() must contain(IntPrimitive(1))
 
 I'll admit that it's a little bit annoying to bootstrap a test case, but once you do it's incredibly helpful.  Once you're done coding your fancy new feature, your test case becomes part of the regular nightly unit tests.  That way if someone changes code in a way that breaks one of your assumptions or if anything else goes wrong, we know about it sooner rather than later.  Unit testing like this has saved my butt more than once.
 
-##### How do I add new libraries
+#### How do I add new libraries
 
 SBT uses a dependency tracking system called [Maven](http://www.maven.org) for managing library dependencies.  The way you configure dependencies in SBT is stupid, unintuitive, and a pain in the ass to figure out at first...  *Typically*, adding a new library is as simple as adding one line to the project's `build.sbt` file.  An example of adding a library dependency is
 ```
