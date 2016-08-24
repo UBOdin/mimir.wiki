@@ -2,20 +2,17 @@ Before anything else... **DO NOT COMMIT WITHOUT FIRST RUNNING `sbt test`**
 
 ## Compiling the Code
 
-SBT has an interactive mode.  I suggest using this for development purposes.  Start by running `sbt` with no arguments.
+SBT has an interactive mode that I suggest using for development purposes.  Start by running `sbt` with no arguments.  The command `compile` will compile the code.
 
 ```
 Thor:Src okennedy$ sbt
 [info] Set current project to Mimir (in build file:/Users/okennedy/Documents/Mimir/Src/)
-> 
+> compile
+[info] Compiling 1 Scala source to /Users/xthemage/Documents/Mimir/Source/target/scala-2.10/classes...
+[warn] there were 1 deprecation warning(s); re-run with -deprecation for details
+[warn] one warning found
+[success] Total time: 1 s, completed May 25, 2015 12:58:09 PM
 ```
-
-Useful SBT commands:
-* `compile`: Build all scala and java source files
-* `test`: Compile and run all unit tests
-* `testOnly [testClass]`: Compile and run one test class
-* `run [args]`: Run mimir from within SBT's interactive mode.
-* `parser`: Run javacc to build java files for the mimir branch of JSqlParser.
 
 SBT also has an auto-run mode that watches the `src` directory for changes and auto-runs the relevant commands.  Invoke auto-run mode by prefixing the command to be executed with a tilde:
 ```
@@ -28,6 +25,18 @@ SBT also has an auto-run mode that watches the `src` directory for changes and a
 [success] Total time: 1 s, completed May 25, 2015 12:58:09 PM
 2. Waiting for source changes... (press enter to interrupt)
 ```
+
+## Running Code
+
+#### Mimir-Core
+
+* In SBT interactive mode, you can use `run [arguments]` to compile and run the command-line interface.  
+* From the UNIX command line, you can use `sbt run [arguments]` to compile and run the command-line interface.  
+* `sbt assembly` will create a standalone binary jar that you can use with `./bin/mimir [arguments]`
+
+#### Mimir-UI
+
+Mimir also has a graphical user interface built using the play framework.  This is a [separate repository](https://github.com/UBOdin/mimir-ui).  Compile and run it using `sbt run` or just `run` from SBT interactive mode.  Point your (chrome) browser at http://localhost:9000 to get to the UI.
 
 ## Code Organization 
 
