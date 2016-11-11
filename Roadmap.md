@@ -23,3 +23,15 @@
 
 ### Long-Term Objectives
 * Materialized / Automaterialized Views
+* Adaptive Schemas / Schema Workspaces
+
+### Timeline
+* v0.1 - Stable checkpoint (Complete)
+* v0.2 - Import Features
+    * Split Lenses
+    * JSON Import
+* v0.3 - Aggregation
+    * GProM integration
+* v0.4 - Alpha 1 (First "Off-The-Rails" Release)
+    * Improve Lenses
+    * Support for Acks
