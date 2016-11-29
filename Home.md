@@ -8,7 +8,7 @@
 * [Development Guidelines](Development)
 * [Hacking on the Web UI](Web Interface)
 * [Roadmap](Roadmap)
-* [Mimir Source Tree Overview](SourceTree)
+* [Mimir Concepts](Concepts)
 
 # Ideas
 
