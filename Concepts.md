@@ -146,9 +146,57 @@ Let's be a little more precise: We can think of an ambiguous database (**D**) as
 
 Let's say we have a normal, ordinary, deterministic query Q that we want to run on **D** (that is, we want Q(**D**)).  Under possible worlds semantics, this query will produce a Set of possible results: { Q(D) | D in **D**}, one from evaluating the query on each and every possible world.
 
+This may be a little abstract, so let's go through an example based on [Schrödinger](https://en.wikipedia.org/wiki/Erwin_Schr%C3%B6dinger)'s famous [thought experiment](https://en.wikipedia.org/wiki/Schr%C3%B6dinger%27s_cat).  There are two possibilities for the contents of the box:
+```
+ Cat     | Status                  Cat     | Status
+---------+---------      OR       ---------+---------
+ Fluffy  | Alive                   Fluffy  | Dead
+```
+These are the **possible worlds**, the possible states of the database that in this case consists of just one table.  Let's say he runs a query on this table, like for example `SELECT COUNT(*) AS cats FROM box WHERE status = 'Alive'`.  Under possible worlds semantics, this produces 2 possible results:
+```
+ cats              cats
+------     OR     ------
+ 1                 0
+```
+Let's expand his thought experiment a little and say that we actually have two (statistically independent) cats.  Now, we have four possible worlds:
+```
+ Cat     | Status                  Cat     | Status
+---------+---------      OR       ---------+---------
+ Fluffy  | Alive                   Fluffy  | Dead
+ Rover   | Alive                   Rover   | Alive
+
+                         OR
+
+ Cat     | Status                  Cat     | Status
+---------+---------      OR       ---------+---------
+ Fluffy  | Alive                   Fluffy  | Dead
+ Rover   | Dead                    Rover   | Dead
+```
+Just like before, we can run the same query, but observe that now we actually end up with *three* and not four possible results:
+```
+ cats              cats              cats
+------     OR     ------     OR     ------
+ 2                 1                 0
+```
+
 This has some nice properties.  For one, if we have a probability distribution over **D**, that translates naturally into a probability distribution over query results.  For example, the probability that Q(**D**) is some relation (R) is the sum of the probabilities of all possible worlds (D in **D**) in which Q(D) evaluates to R.  
 
-These semantics are also agnostic to how we model or store our ambiguous database, as long as we can think of it as a set of possible worlds (even an infinite set).  They're also agnostic to query semantics, as long as we can define how to evaluate a query on one specific possible world.  Note, that doesn't mean that these rules have to be efficient, just that they're a self-consistent way of thinking about queries on ambiguous data.
+Let's see how this works on the cat example above:
+* With just the one cat and a 50% chance of either possible world, we have a 50% chance of counting 1 living cat, and a 50% chance of counting 0 living cats.  
+* Once we introduce 2 cats, there are now possibilities and a 25% chance of each possible world.  However, note that 2 of the possible worlds produce exactly the same result on the query, so the end result is an uneven distribution.  There's a 25% chance of getting a result of `2` or `0`, and a 50% chance of getting the result `1`.  In other words, the result is the distribution:
+```
+  p(X = 0) = 0.25
+  p(X = 1) = 0.5
+  p(X = 2) = 0.25
+```
+* There's another possibility... let's say both cats are in the same cage.  In other words, if one cat lives, the other cat lives (and visa versa).  Now, we have 2 worlds with probability 50%, and 2 worlds with probability 0%.  The resulting distribution is:
+```
+  p(X = 0) = 0.5
+  p(X = 1) = 0.0
+  p(X = 2) = 0.5
+```
+
+Possible worlds semantics are also agnostic to how we model or store our ambiguous database, as long as we can think of it as a set of possible worlds (even an infinite set).  They're also agnostic to query semantics, as long as we can define how to evaluate a query on one specific possible world.  Note, that doesn't mean that these rules have to be efficient, just that they're a self-consistent way of thinking about queries on ambiguous data.
 
 ## C-Tables
 
