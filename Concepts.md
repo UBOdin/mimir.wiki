@@ -212,7 +212,7 @@ Similarly, the assignment `{{NULL1}} -> 'Apple'` would produce the (deterministi
   P125      | iPhone 7 | Apple   
 ```
 
-Admittedly, there are a few caveats, but ultimately, it's possible to evaluate classical RA (without aggregation) on a C-Table.  
+Admittedly, there are a few caveats, but ultimately, it's possible to evaluate classical RA (Select, Project, Join, Union) without too much difficulty on a C-Table.  Aggregation poses a bit of a challenge, but it's feasible to overcome.
 
 ## Virtual CTables
 
