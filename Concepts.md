@@ -140,7 +140,7 @@ The basic challenge that the data model is trying to address is uncertainty abou
 
 ## Possible Worlds Semantics
 
-Before defining a data model, we first need to settle on semantics.  That is, if we run a query on our above example table with an "Evaluation" column, what do we expect it to return.  Most folks working on incomplete/probabilistic databases have settled on a set of rules that are generally considered to be reasonably intuitive.
+Before defining a data model, we first need to settle on semantics.  That is, if we run a query on our above example table with an "Evaluation" column, what do we expect it to return?  Most folks working on incomplete/probabilistic databases have now settled on a set of rules called "Possible Worlds Semantics".
 
 Let's be a little more precise: We can think of an ambiguous database (**D**) as a Set of classical deterministic databases ({ D }), each representing one "possible world" or interpretation of the facts that we do know.  Now we have a normal, ordinary, deterministic query Q that we want to run on **D** (that is, we want Q(**D**)).  Under possible worlds semantics, this query will produce a Set of possible results: { Q(D) | D in **D**}, one from evaluating the query on each and every possible world.
 
