@@ -1,10 +1,10 @@
-# The Database Class
+The goal of this document is to provide a more conceptual overview of Mimir than simple code documentation can accomplish.  Topics covered include Mimir's internal algebraic query representation, Mimir's C-Tables-based data model for ambiguous, incomplete, and probabilistic data, and the two main constructs in Mimir: Models and Lenses.
 
-The class `mimir.Database` is the central exchange for everything that happens in.  Different components of Mimir are modularized and farmed out to different sub-packages, but `Database` includes references to all of them, as well as convenience methods for interacting with multiple components at once.  Of note are the two methods used to run queries:
+You may find it convenient to follow along with the documentation for the class `mimir.Database`.  This class serves as the central exchange for everything that happens in Mimir.  Different components of Mimir are modularized and farmed out to different sub-packages, but `Database` includes references to all of them and convenience methods for interacting with multiple components at once.  Database also includes the two main methods for running queries in Mimir:
 * `db.query(q)`: Compile, optimize, and run a query through the Mimir wrapper.
 * `db.backend.execute(q)`: Run a query directly on the backend database, without invoking the Mimir wrapper.
 
-The database class itself is reasonably well documented, and serves as an overview of the different components of Mimir.  Thus, rather than breaking things down by how the code is organized, this document will focus more on concepts (which are correlated with the package breakdown).  Below, when we refer to these components, we'll mention their appearance in the database class (e.g., the view manager being `db.views`)
+Below, when we refer to components defined in the database class, we'll mention how they are referenced.  By convention, the `Database` class appears throughout the Mimir codebase with the name `db`, so for example, the view manager would typically be referenced as `db.views`
 
 # Algebra
 
