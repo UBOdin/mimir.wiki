@@ -1,7 +1,6 @@
 # User Documentation
 
 * [Mimir Documentation](http://mimirdb.info/whitepaper.html)
-* [Demo Script](Demo)
 
 # Developer Documentation
 
