@@ -191,7 +191,9 @@ Just like before, we can run the same query, but observe that now we actually en
  2                 1                 0
 ```
 
-This has some nice properties.  For one, if we have a probability distribution over **D**, that translates naturally into a probability distribution over query results.  For example, the probability that Q(**D**) is some relation (R) is the sum of the probabilities of all possible worlds (D in **D**) in which Q(D) evaluates to R.  
+#### Possible Worlds with Probabilities
+
+If we have a probability distribution over **D**, that translates naturally into a probability distribution over query results.  For example, the probability that Q(**D**) is some relation (R) is the sum of the probabilities of all possible worlds (D in **D**) in which Q(D) evaluates to R.  
 
 Let's see how this works on the cat example above:
 * With just the one cat and a 50% chance of either possible world, we have a 50% chance of counting 1 living cat, and a 50% chance of counting 0 living cats.  
@@ -212,7 +214,7 @@ Possible worlds semantics are also agnostic to how we model or store our ambiguo
 
 ## C-Tables
 
-So let's make things more efficient.  Can we store ambiguous data in a way that allows us to re-use an existing database engine.  C-Tables are a step in this direction.  A C-Table adds two things to a normal relational table: Labeled Nulls and Condition Columns.
+So let's make things more efficient.  Can we store ambiguous data in a way that allows us to re-use an existing database engine?  C-Tables are a step in this direction.  A C-Table adds two things to a normal relational table: Labeled Nulls and Condition Columns.
 
 First, we're going to add a construct called a labeled null, which looks at first glance a bit like a SQL NULL value, except with an extra 'label' attached to it (e.g., NULL1, NULL2, NULL3, etc...).  
 
