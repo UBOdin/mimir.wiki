@@ -4,11 +4,11 @@ The class `mimir.Database` is the central exchange for everything that happens i
 * `db.query(q)`: Compile, optimize, and run a query through the Mimir wrapper.
 * `db.backend.execute(q)`: Run a query directly on the backend database, without invoking the Mimir wrapper.
 
-The database class itself is reasonably well documented, and serves as an overview of the different components of Mimir.  Thus, rather than breaking things down by how the code is organized, this document will focus more on concepts (which are correlated with the package breakdown).
+The database class itself is reasonably well documented, and serves as an overview of the different components of Mimir.  Thus, rather than breaking things down by how the code is organized, this document will focus more on concepts (which are correlated with the package breakdown).  Below, when we refer to these components, we'll mention their appearance in the database class (e.g., the view manager being `db.views`)
 
 # Algebra
 
-Although Mimir includes a SQL parser, internally all queries are represented through an abstract syntax tree (AST) based on classical relational algebra.  This AST includes two components: Primitive-valued expressions (`mimir.algebra.Expression`), and Table-valued expressions (`mimir.algebra.Operator`).  
+Although Mimir includes a SQL parser, internally all queries are represented through an abstract syntax tree (AST) based on classical relational algebra.  This AST includes two components: Primitive-valued expressions (`mimir.algebra.Expression`), and Table-valued expressions (`mimir.algebra.Operator`).  Note that parsers exist for both ASTs (See the `mimir.parsers` package), but use Scala's parser combinators, which are known to be incredibly slow.
 
 ## Expressions
 
@@ -128,16 +128,96 @@ As with the primitive-valued expressions, we have a set of convenience methods f
 
 # Views
 
+Because of the need to support Virtual C-Tables (discussed below), Mimir completely subverts the underlying database's view functionality.  In later revisions it would be nice to mirror Mimir views back onto the backend database, but for now that's not feasible.  
 
-
-# Models
+The `mimir.views.ViewManager` class (aka `db.views`) is responsible for creating, destroying, and persisting views and associated metadata.  Views are persisted in the backend database in a table called `MIMIR_VIEWS`, and the view definition is stored as an Operator AST serialized and encoded in Base64.  We tried using `toString` and `OperatorParser` in the past, but these are **incredibly** slow.
 
 # CTables
 
-## VTables
+Mimir's data model is based on an abstraction by Imielinski and Lipski called [C-Tables](http://dl.acm.org/citation.cfm?id=1886) (Other overviews can be found [here](http://odin.cse.buffalo.edu/papers/2010/ICDE-pip.pdf), [here](http://repository.upenn.edu/cgi/viewcontent.cgi?article=1022&context=db_research), and [here](http://odin.cse.buffalo.edu/papers/2015/VLDB-lenses-final.pdf)).  The representation has quite a few nice theoretical properties, but the main point of interest for us is that it's closed under relational algebra (the output of an RA expression on a C-Table can also be represented as a C-Table).  
 
-## CTables
+The basic challenge that the data model is trying to address is uncertainty about the exact values that the data is trying to encode.  Let's say you don't know whether a column called "Evaluation" maps to one called "Rating" or one called "Value".  There are two possible values for every row of Evaluation... and that's something that classical databases don't really know how to handle.  The goal of C-Tables is to encode this uncertainty in a way that allows us to throw a classical deterministic database at a query and get a reasonable result.
+
+## Possible Worlds Semantics
+
+Before defining a data model, we first need to settle on semantics.  That is, if we run a query on our above example table with an "Evaluation" column, what do we expect it to return.  Most folks working on incomplete/probabilistic databases have settled on a set of rules that are generally considered to be reasonably intuitive.
+
+Let's be a little more precise: We can think of an ambiguous database (**D**) as a Set of classical deterministic databases ({ D }), each representing one "possible world" or interpretation of the facts that we do know.  Now we have a normal, ordinary, deterministic query Q that we want to run on **D** (that is, we want Q(**D**)).  Under possible worlds semantics, this query will produce a Set of possible results: { Q(D) | D in **D**}, one from evaluating the query on each and every possible world.
+
+This has some nice properties.  For one, if we have a probability distribution over **D**, that translates naturally into a probability distribution over query results.  For example, the probability that Q(**D**) is some relation (R) is the sum of the probabilities of all possible worlds (D in **D**) in which Q(D) evaluates to R.  
+
+These semantics are also agnostic to how we model or store our ambiguous database, as long as we can think of it as a set of possible worlds (even an infinite set).  They're also agnostic to query semantics, as long as we can define how to evaluate a query on one specific possible world.  Note, that doesn't mean that these rules have to be efficient, just that they're a self-consistent way of thinking about queries on ambiguous data.
+
+## C-Tables
+
+So let's make things more efficient.  Can we store ambiguous data in a way that allows us to re-use an existing database engine.  C-Tables are a step in this direction.  A C-Table adds two things to a normal relational table: Labeled Nulls and Condition Columns.
+
+First, we're going to add a construct called a labeled null, which looks at first glance a bit like a SQL NULL value, except with an extra 'label' attached to it (e.g., NULL1, NULL2, NULL3, etc...).  
+
+NULL values in SQL serve one of two purposes: (1) They indicate that a value simply doesn't exist (e.g., Spock's last name), or (2) They indicate that we don't know what a specific value should be (e.g., the air speed of an unladen swallow).  A labeled null is specifically meant to serve in the latter role: It's a placeholder that says that a value *does* exist, but we don't know specifically what that value is.  Each distinct label refers to one unknown value.  This already gives us some added versatility.  For example, we can state that NULL1 == NULL1, whereas under classical SQL semantics NULL ≠ NULL.  
+
+This also gives us a way to start thinking about some types of ambiguity (what we call attribute-level uncertainty).  As an example, consider the CTable (we use {{double curly braces}} for labeled nulls):
+```
+  Product   | Name     | Brand    
+ -----------+----------+----------
+  P123      | Apple 6s | {{NULL1}}
+  P124      | Note2    | Samsung  
+  P125      | iPhone 7 | Apple
+```
+Depending on the value we "plug in" for `NULL1`, we get a different table.  For example, we could plug in "Microsoft" and get the (classical, deterministic) table:
+```
+  Product   | Name     | Brand    
+ -----------+----------+----------
+  P123      | Apple 6s | Microsoft
+  P124      | Note2    | Samsung  
+  P125      | iPhone 7 | Apple
+```
+Or we could plug in "Apple" and get a different (still deterministic, but probably more accurate) table:
+```
+  Product   | Name     | Brand    
+ -----------+----------+----------
+  P123      | Apple 6s | Apple
+  P124      | Note2    | Samsung  
+  P125      | iPhone 7 | Apple
+```
+We're going to leave open exactly how these values get "plugged in" for now (we'll discuss that when we get to Models), but for now you should take away that if I give you a C-Table and values to plug in for all of the labeled nulls, you can give me a normal, deterministic table.  In other words, the table with labeled nulls defines an ambiguous relation, and the value assignment defines one specific "possible world".  
+
+As an aside, if you're following along with the Imielinski/Lipski paper, a table with just labeled nulls is called a V-Table.  To make it a full C-Table, we're going to add one more thing: a condition column.
+
+The condition column is an annotation on each row of the table that tells you under what conditions the row is part of a possible world.  For example, let's run the query `SELECT * FROM PRODUCTS WHERE Brand = 'Apple'` on the above example table.  P124 is clearly not in the output, while P125 is clearly in the input.  However, we don't really know whether P123 should be part of the output (at least not until we plug a value in for `{{NULL1}}`).  We can capture this unknown through the condition column
+```
+  Product   | Name     | Brand     | [[Condition]]
+ -----------+----------+-----------+---------------------
+  P123      | Apple 6s | {{NULL1}} | {{NULL1}} = 'Apple'
+  P125      | iPhone 7 | Apple     | True
+```
+Remember that any assignment of values to labeled nulls defines a possible world (and a deterministic version of the table).  So, if we plug in 'Microsoft', we get 
+```
+  Product   | Name     | Brand     | [[Condition]]
+ -----------+----------+-----------+---------------------
+  P123      | Apple 6s | Microsoft | False
+  P125      | iPhone 7 | Apple     | True
+```
+And then we remove any rows for which the condition is false (and discard the condition column).  So, the deterministic table represented by the assignment `{{NULL1}} -> 'Microsoft'` is actually:
+```
+  Product   | Name     | Brand
+ -----------+----------+----------
+  P125      | iPhone 7 | Apple   
+```
+Similarly, the assignment `{{NULL1}} -> 'Apple'` would produce the (deterministic) table:
+```
+  Product   | Name     | Brand
+ -----------+----------+----------
+  P123      | Apple 6s | Apple   
+  P125      | iPhone 7 | Apple   
+```
+
+Admittedly, there are a few caveats, but ultimately, it's possible to evaluate classical RA (without aggregation) on a C-Table.  
 
 ## Virtual CTables
+
+## Models
+
+Everything in Mimir exists in service to subclasses of `mimir.models.Model`.   
 
 # Lenses
