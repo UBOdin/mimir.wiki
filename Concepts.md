@@ -1,6 +1,6 @@
 The goal of this document is to provide a more conceptual overview of Mimir than simple code documentation can accomplish.  Topics covered include Mimir's internal algebraic query representation, Mimir's C-Tables-based data model for ambiguous, incomplete, and probabilistic data, and the two main constructs in Mimir: Models and Lenses.
 
-You may find it convenient to follow along with the documentation for the class `mimir.Database`.  This class serves as the central exchange for everything that happens in Mimir.  Different components of Mimir are modularized and farmed out to different sub-packages, but `Database` includes references to all of them and convenience methods for interacting with multiple components at once.  Database also includes the two main methods for running queries in Mimir:
+You may find it convenient to follow along with the documentation for the class [mimir.Database](http://doc.odin.cse.buffalo.edu/mimir/mimir/Database.html).  This class serves as the central exchange for everything that happens in Mimir.  Different components of Mimir are modularized and farmed out to different sub-packages, but `Database` includes references to all of them and convenience methods for interacting with multiple components at once.  Database also includes the two main methods for running queries in Mimir:
 * `db.query(q)`: Compile, optimize, and run a query through the Mimir wrapper.
 * `db.backend.execute(q)`: Run a query directly on the backend database, without invoking the Mimir wrapper.
 
@@ -8,7 +8,7 @@ Below, when we refer to components defined in the database class, we'll mention 
 
 # Algebra
 
-Although Mimir includes a SQL parser, internally all queries are represented through an abstract syntax tree (AST) based on classical relational algebra.  This AST includes two components: Primitive-valued expressions (`mimir.algebra.Expression`), and Table-valued expressions (`mimir.algebra.Operator`).  Note that parsers exist for both ASTs (See the `mimir.parsers` package), but use Scala's parser combinators, which are known to be incredibly slow.
+Although Mimir includes a SQL parser, internally all queries are represented through an abstract syntax tree (AST) based on classical relational algebra.  This AST includes two components: Primitive-valued expressions ([mimir.algebra.Expression](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Expression.html)), and Table-valued expressions ([mimir.algebra.Operator](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Operator.html)).  Note that parsers exist for both ASTs (See the [mimir.parsers](http://doc.odin.cse.buffalo.edu/mimir/mimir/parser/package.html) package), but use Scala's parser combinators, which are known to be incredibly slow.
 
 ## Expressions
 
@@ -30,38 +30,40 @@ Function("SQRT", List(
 ))
 ```
 
-Most types of expression elements are defined in `src/main/scala/mimir/algebra/Expression.scala`, including the root type `Expression` that all primitive-valued expressions inherit from.  
+Most types of expression elements are defined in [Expression.scala](https://github.com/UBOdin/mimir/blob/master/src/main/scala/mimir/algebra/Expression.scala), including the root type [Expression](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Expression.html) that all primitive-valued expressions inherit from.  
 
-A special-case of the `Expression` type is defined in `src/main/scala/mimir/algebra/Primitives.scala`, the `PrimitiveValue` type defines values that can not be evaluated further.  This class is the parent of:
-* **StringPrimitive**: A string.
-* **IntPrimitive**: A long integer.
-* **FloatPrimitive**: A double-length floating point number.
-* **BoolPrimitive**: True or False
-* **DatePrimitive**: A triple: Year, Month, Date
+A special-case of the [Expression](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Expression.html) type is defined in [Primitives.scala](https://github.com/UBOdin/mimir/blob/master/src/main/scala/mimir/algebra/Primitives.scala), the [PrimitiveValue](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/PrimitiveValue.html) type defines values that can not be evaluated further (aka boxed types in compiler parlance).  Subclasses of PrimitiveValue include:
+* [StringPrimitive](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/StringPrimitive.html): A string.
+* [IntPrimitive](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/IntPrimitive.html): A long integer.
+* [FloatPrimitive](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/FloatPrimitive.html): A double-length floating point number.
+* [BoolPrimitive](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/BoolPrimitive.html): True or False
+* [DatePrimitive](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/DatePrimitive.html): A triple: Year, Month, Date
+In compiler terminology, 
 
-Another special-case of the `Expression` type is `Var`, which defines a variable (e.g., x in `x+1`).  
+
+Another special-case of the [Expression](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Expression.html) type is [Var](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Var.html), which defines a variable (e.g., x in `x+1`).  
 
 #### Evaluating Expressions
 
-The `Eval` object is used to evaluate expressions within Mimir.  It provides several interfaces:
+The [Eval](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Eval$.html) object is used to evaluate expressions within Mimir.  It provides several interfaces:
 * `Eval.eval()` will evaluate an expression, returning a `PrimitiveValue`.  It optionally takes a `Map[String,PrimitiveValue]` scope parameter that defines primitives to 'plug in' for variables.  A runtime error occurs if the scope parameter is not given, or if the scope does not include a variable that is referenced.
 * `Eval.simplify()` will attempt to evaluate as much of an expression as possible, returning either the same expression or a slightly simpler version.  For example `(1+2)*x` will become `3*x`.
 * `Eval.inline()` is similar to simplify, but allows variables to be replaced with a new expression.
 
-Eval uses the `FunctionRegistry` object to figure out how to evaluate functions.  
+Eval uses the [FunctionRegistry](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/FunctionRegistry$.html) object to figure out how to evaluate functions.  
 
 #### Proc Nodes
 
-Rules defined in `Eval` are hardcoded and (intentionally) limited to AST node types given in the `mimir.algebra` package.  However, it is useful for other components of Mimir to be able to define new types of AST nodes and evaluation rules.  It would, in principle, be possible to hack them in as Functions, but this makes match operations and constructors more kludgy.  Instead, alongside `Eval` is a special type of expression called `Proc`.  A `Proc` subclass must include rules for both evaluation and type inference.  A good example of a `Proc` node in action is the `VGTerm` node in `mimir.ctables`.
+Rules defined in [Eval](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Eval$.html) are hardcoded and (intentionally) limited to AST node types given in the [mimir.algebra](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/package.html) package.  However, it is useful for other components of Mimir to be able to define new types of AST nodes and evaluation rules.  It would, in principle, be possible to hack them in as Functions, but this makes match operations and constructors more kludgy.  Instead, alongside [Eval](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Eval$.html) is a special type of expression called [Proc](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Proc.html).  A [Proc](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Proc.html) subclass must include rules for both evaluation and type inference.  A good example of a [Proc](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Proc.html) node in action is the [VGTerm](http://doc.odin.cse.buffalo.edu/mimir/mimir/ctables/VGTerm.html) node in [mimir.ctables](http://doc.odin.cse.buffalo.edu/mimir/mimir/ctables/package.html).
 
 #### Recursion & AST Traversal
 
-It is frequently useful to be able to traverse an AST, interacting only with certain specific nodes in the tree.  `Expression` objects are designed to interact with Scala's collection operations (`map`, `flatten`, `filter`, etc...) to make this easier.  There are three functions of use here:
-* `node.children()` returns a list of all of the AST node's children.
+It is frequently useful to be able to traverse an AST, interacting only with certain specific nodes in the tree.  [Expression](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Expression.html) objects are designed to interact with Scala's collection operations (`map`, `flatten`, `filter`, etc...) to make this easier.  There are three functions of use here:
+* `node.children` returns a list of all of the AST node's children.
 * `node.rebuild(x)` returns a new, identical copy of `node`, except with the list of children replaced by `x`.  Note that the order of the children must be identical to the order returned by `node.children`.
 * `node.recur(fn)` is a shorthand for `node.rebuild(node.children.map(fn))`
 
-For example, let's say I wanted to find all of the `Var`iables used in an expression.  I could write
+For example, let's say I wanted to find all of the [Var](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Var.html)(iables) used in an expression.  I could write
 ```
 def getVars(expr:Expression): Set[String] = 
   expr match {
@@ -81,7 +83,7 @@ def incrementInts(expr: Expression): Expression =
 
 #### ExpressionUtils
 
-For your convenience, a few common transformations and pattern constructors are defined in the `ExpressionUtils` object.  A few of the useful operations are:
+For your convenience, a few common transformations and pattern constructors are defined in the [ExpressionUtils](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/ExpressionUtils$.html) object.  A few of the useful operations are:
 * `makeAnd`, `makeOr`: A slightly enhanced version of the constructors for conjunction and disjunction that attempts to simplify its return value (e.g., if either argument is a BoolPrimitive).  An overloaded variant of these also exists that constructs the Con/Disjunction of a list of expressions.
 * `makeNot`: As above, attempt to simplify the returned expression if possible (e.g., apply DeMorgan's law to push the Not down).
 * `getConjuncts`, `getDisjuncts`: Flatten out a set of nested Con/Disjunctions into a list.
@@ -92,14 +94,14 @@ For your convenience, a few common transformations and pattern constructors are 
 
 ## Operators
 
-The second type of AST in Mimir defines tables/relations, or equivalently, expresses queries.  As such it is based on [Relational Algebra](https://en.wikipedia.org/wiki/Relational_algebra) with a few extensions.  Nodes in this tree are subclasses of `Operator`, defined in `src/main/mimir/algebra/Operator.scala`.  Unlike primitive-valued expressions, queries draw on a much simpler set of operators
+The second type of AST in Mimir defines tables/relations, or equivalently, expresses queries.  As such it is based on [Relational Algebra](https://en.wikipedia.org/wiki/Relational_algebra) with a few extensions.  Nodes in this tree are subclasses of [Operator](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Operator.html), defined in [Operator.scala](https://github.com/UBOdin/mimir/blob/master/src/main/scala/mimir/algebra/Operator.scala).  Unlike primitive-valued expressions, queries draw on a much simpler set of operators
 
-* `Project(List[ProjectArg], input)` remaps its input.  Each ProjectArg defines one column of output, obtained by evaluating the provided expression on the input table.
-* `Select(condition, input)` filters the input.  The output includes only rows of the input table that satisfy the provided condition.
-* `Join(lhs, rhs)` combines two tables horizontally.  A small misnomer here that stuck: Join is actually a cartesian product of its inputs.  The output includes every row of lhs paired with every row of rhs.
-* `Union(lhs, rhs)` combines two tables vertically.  The output includes every row from lhs and every row from rhs.  Note that this is a Bag union (i.e., UNION ALL).
-* `Aggregate(List[AggregateArg], groupByColumns, input)` aggregates its input.  Rows of the input are grouped by the groupByColumns, and for each group we compute summary statistics given by the AggregateArgs.
-* `Table(name, schema, metadata)` identifies a table or view in the database.  To simplify type-checking, the Table must be defined with its schema (a list of Name/Type pairs).  
+* [Project(List[ProjectArg], input)](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Project.html) remaps its input.  Each [ProjectArg](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/ProjectArg.html) defines one column of output, obtained by evaluating the provided expression on the input table.
+* [Select(condition, input)](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Select.html) filters the input.  The output includes only rows of the input table that satisfy the provided condition.
+* [Join(lhs, rhs)](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Join.html) combines two tables horizontally.  A small misnomer here that stuck: Join is actually a cartesian product of its inputs.  The output includes every row of lhs paired with every row of rhs.
+* [Union(lhs, rhs)](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Union.html) combines two tables vertically.  The output includes every row from lhs and every row from rhs.  Note that this is a Bag union (i.e., UNION ALL).
+* [Aggregate(List[AggregateArg], groupByColumns, input)](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Aggregate.html) aggregates its input.  Rows of the input are grouped by the groupByColumns, and for each group we compute summary statistics given by the AggregateArgs.
+* [Table(name, schema, metadata)](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Table.html) identifies a table or view in the database.  To simplify type-checking, the Table must be defined with its schema (a list of Name/Type pairs).  
 
 #### Metadata
 
@@ -110,21 +112,31 @@ Tables may also include metadata columns that extract implicit attributes of the
 
 #### SQL Conversions
 
-MimirSQL is based on [JSQLParser](https://github.com/UBOdin/jsqlparser) (or rather UB's fork of it).  Mimir actually needs to fork the grammar file (`src/main/java/mimir/parser/JSqlParserCC.jj`), because we add a few things to the grammar (e.g., `CREATE VIEW`, `CREATE LENS`).  However, JSQLParser is still a dependency, because we re-use many of the AST node classes from the original.  New node types are defined in `src/main/java/mimir/sql`.
+MimirSQL is based on [JSQLParser](https://github.com/UBOdin/jsqlparser) (or rather UB's fork of it).  Mimir actually needs to fork the grammar file ([JSqlParserCC.jj](https://github.com/UBOdin/mimir/blob/master/src/main/java/mimir/parser/JSqlParserCC.jj)), because we add a few things to the grammar (e.g., [`CREATE VIEW`](https://github.com/UBOdin/mimir/blob/master/src/main/java/mimir/sql/CreateView.java), [`CREATE LENS`](https://github.com/UBOdin/mimir/blob/master/src/main/java/mimir/sql/CreateLens.java)).  However, JSQLParser is still a dependency, because we re-use many of the AST node classes from the original.  New node types are defined in [src/main/java/mimir/sql](https://github.com/UBOdin/mimir/tree/master/src/main/java/mimir/sql).
 
-Mimir defines two classes to perform conversions between JSQLParser SQL ASTs and Mimir's internal Relational Algebra AST (where `db` is a reference to your local `Database` object):
-* SQLToRA (aka `db.sql`) includes methods for converting JSQLParser queries and expressions to Mimir's internal representation.  Generally, the method to use is one of the overloaded variants of `db.sql.convert`.
-* RAToSQL (aka `db.ra`) includes methods for converting Mimir's internal representation to a JSQLParser query (which you can then stringify).  Generally, the method to use is `db.ra.convert`.
+Mimir defines two classes to perform conversions between JSQLParser SQL ASTs and Mimir's internal Relational Algebra AST:
+* [SQLToRA](http://doc.odin.cse.buffalo.edu/mimir/mimir/sql/SqlToRA.html) (aka `db.sql`) includes methods for converting JSQLParser queries and expressions to Mimir's internal representation.  Generally, the method to use is one of the overloaded variants of `db.sql.convert`.
+* [RAToSQL](http://doc.odin.cse.buffalo.edu/mimir/mimir/sql/RAToSql.html) (aka `db.ra`) includes methods for converting Mimir's internal representation to a JSQLParser query (which you can then stringify).  Generally, the method to use is `db.ra.convert`.
+
+#### Recursion & AST Traversals.
+
+Just like [Expression](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Expression.html), instances of [Operator](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Operator.html) include utility methods for recursive traversal
+* `node.children`: Get all of the child Operator nodes.
+* `node.rebuild(x)`: Reconstruct the node using a new list of children.
+* `node.recur(fn)`: Reconstruct the node by remapping all of the child Operator nodes.
+* `node.expressions`: Get all of the child Expression nodes (e.g., the ProjectArg expressions in a Project).
+* `node.rebuildExpressions(x)`: Reconstruct the node by using a new list of children.
+* `node.recurExpressions(fn)`: Reconstruct the node by remapping all of the child Expression nodes.  An optional variant of this includes a node-specific typechecker as the second argument of the function.
 
 ## Optimization
 
-In general, code that manipulates operator trees (intentionally) creates sub-optimal tree structures.  For example, a sequence of data transformations might be represented as a set of nested `Project` operators.  Similarly, `SQLToRA` creates a large number of redundant projections to simplify bookkeeping.
+In general, code that manipulates operator trees (intentionally) creates sub-optimal tree structures.  For example, a sequence of data transformations might be represented as a set of nested [Project](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Project.html) operators.  Similarly, [SQLToRA](http://doc.odin.cse.buffalo.edu/mimir/mimir/sql/SqlToRA.html) creates a large number of redundant projections to simplify bookkeeping.
 
-Code that generates and manipulates operators is already going to be super complex.  Don't try to make it more complex by optimizing it.  Instead, Mimir includes a reasonably robust optimization pipeline (`mimir.optimizer`, which is invoked by `mimir.exec.Compiler`) to remove redundancies.  For example, `mimir.optimizer.InlineProjections` will collapse multiple nested `Project` operators.  In our experience, it's preferable to use simpler code to create a more complex operator tree and then write an optimization rule to simplify it later.  A good example of this policy being ignored (by Oliver) is `mimir.CTables.Percolator.percolateLite`, which could be made *much* simpler for what it does.
+Code that generates and manipulates operators is already going to be super complex.  Don't try to make it more complex by optimizing it.  Instead, Mimir includes a reasonably robust optimization pipeline ([mimir.optimizer](http://doc.odin.cse.buffalo.edu/mimir/mimir/optimizer/package.html), which is invoked by [Compiler](http://doc.odin.cse.buffalo.edu/mimir/mimir/exec/Compiler.html)) to remove redundancies.  For example, [InlineProjections](http://doc.odin.cse.buffalo.edu/mimir/mimir/optimizer/InlineProjections$.html) will collapse multiple nested [Project](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Project.html) operators.  In our experience, it's preferable to use simpler code to create a more complex operator tree and then write an optimization rule to simplify it later.  A good example of this policy being ignored (by Oliver) is [Percolator](https://github.com/UBOdin/mimir/blob/master/src/main/scala/mimir/ctables/CTPercolator.scala)'s `percolateLite` method, which could be made *much* simpler for what it does.
 
 ## OperatorUtils
 
-As with the primitive-valued expressions, we have a set of convenience methods for common use cases called `OperatorUtils`.  Most of these are constructor wrappers.  It should be noted that several of these methods (e.g., `applyFilter`) exist primarily for interoperability with Java, as Java code doesn't play nicely with Scala case constructors.
+As with the primitive-valued expressions, we have a set of convenience methods for common use cases called [OperatorUtils](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/OperatorUtils$.html).  Most of these are constructor wrappers.  It should be noted that several of these methods (e.g., `applyFilter`) exist primarily for interoperability with Java, as Java code doesn't play nicely with Scala case constructors.
 
 # Views
 
@@ -206,6 +218,8 @@ First, we're going to add a construct called a labeled null, which looks at firs
 
 NULL values in SQL serve one of two purposes: (1) They indicate that a value simply doesn't exist (e.g., Spock's last name), or (2) They indicate that we don't know what a specific value should be (e.g., the air speed of an unladen swallow).  A labeled null is specifically meant to serve in the latter role: It's a placeholder that says that a value *does* exist, but we don't know specifically what that value is.  Each distinct label refers to one unknown value.  This already gives us some added versatility.  For example, we can state that NULL1 == NULL1, whereas under classical SQL semantics NULL ≠ NULL.  
 
+#### V-Tables
+
 This also gives us a way to start thinking about some types of ambiguity (what we call attribute-level uncertainty).  As an example, consider the CTable (we use {{double curly braces}} for labeled nulls):
 ```
   Product   | Name     | Brand    
@@ -234,7 +248,9 @@ We're going to leave open exactly how these values get "plugged in" for now (we'
 
 As an aside, if you're following along with the Imielinski/Lipski paper, a table with just labeled nulls is called a V-Table.  To make it a full C-Table, we're going to add one more thing: a condition column.
 
-The condition column is an annotation on each row of the table that tells you under what conditions the row is part of a possible world.  For example, let's run the query `SELECT * FROM PRODUCTS WHERE Brand = 'Apple'` on the above example table.  P124 is clearly not in the output, while P125 is clearly in the input.  However, we don't really know whether P123 should be part of the output (at least not until we plug a value in for `{{NULL1}}`).  We can capture this unknown through the condition column
+#### Condition Columns
+
+The condition column is an annotation on each row of the table that tells you under what conditions the row is part of a possible world.  For example, let's run the query `SELECT * FROM products WHERE Brand = 'Apple'` on the above example table.  P124 is clearly not in the output, while P125 is clearly in the input.  However, we don't really know whether P123 should be part of the output (at least not until we plug a value in for `{{NULL1}}`).  We can capture this unknown through the condition column
 ```
   Product   | Name     | Brand     | [[Condition]]
  -----------+----------+-----------+---------------------
@@ -248,7 +264,9 @@ Remember that any assignment of values to labeled nulls defines a possible world
   P123      | Apple 6s | Microsoft | False
   P125      | iPhone 7 | Apple     | True
 ```
-And then we remove any rows for which the condition is false (and discard the condition column).  So, the deterministic table represented by the assignment `{{NULL1}} -> 'Microsoft'` is actually:
+Note that the value being plugged in has to be the same for ALL occurrences of `{{NULL1}}` in the C-Table.  You can't replace one with 'Microsoft' and the other with 'Apple'.  You could however, have two different labeled nulls: `{{NULL1}}` and `{{NULL2}}`.  
+
+To finish converting the C-Table to a deterministic table, we remove any rows for which the condition is false and discard the condition column.  In other words, the deterministic table represented by the assignment `{{NULL1}} -> 'Microsoft'` is:
 ```
   Product   | Name     | Brand
  -----------+----------+----------
@@ -262,9 +280,208 @@ Similarly, the assignment `{{NULL1}} -> 'Apple'` would produce the (deterministi
   P125      | iPhone 7 | Apple   
 ```
 
-Admittedly, there are a few caveats, but ultimately, it's possible to evaluate classical RA (Select, Project, Join, Union) without too much difficulty on a C-Table.  Aggregation poses a bit of a challenge, but it's feasible to overcome.
+With a few caveats, it's possible to evaluate classical RA (Select, Project, Join, Union) with only slight query rewrites on a C-Table, and amazingly the result is closed.  If the input can be represented as a C-Table, so can the output.  
 
-## Virtual CTables
+#### Generalized (aka Lazy) C-Tables
+
+One of the big limitations of C-Tables (or technically V-Tables) is that they can't easily capture relationships between variables.  Let's say you have the following table:
+```
+  Product   | Name     | RatingOutOfFive
+ -----------+----------+-----------------
+  P123      | Apple 6s | {{NULL1}}
+  P124      | iPhone 7 | 4.5
+  P125      | Note 2   | {{NULL2}}
+  P126      | Surface  | 4.0
+```
+You want to add a few more utility columns for different types of data presentation, so you run the query:
+```
+SELECT *, 
+   RatingOutOfFive / 5.0 AS FractionalRating, 
+   RatingOutOfFive * 20 AS PctRating
+FROM products
+```
+
+Now, we want to know what should go in the FractionalRating and PctRating columns for `P123` and `P125`.  In principle we could create some new labeled nulls:
+```
+  Product   | Name     | RatingOutOfFive | FractionalRating | PctRating
+ -----------+----------+-----------------+------------------+-----------
+  P123      | Apple 6s | {{NULL1}}       | {{NULL3}}        | {{NULL4}}
+  P124      | iPhone 7 | 4.5             | 0.9              | 90
+  P125      | Note 2   | {{NULL2}}       | {{NULL5}}        | {{NULL6}}
+  P126      | Surface  | 4.0             | 0.8              | 80
+```
+However, now we lose the relationship between nulls in the same row.  In the original Imielinski/Lipski C-Tables paper, the solution to create something they called a **global condition**.  A global condition was a boolean expression that all labeled null assignments had to first satisfy.  In this example, we'd have a global condition of:
+```
+    {{NULL3}} = ({{NULL1}} / 0.5) AND {{NULL4}} = ({{NULL1}} * 20)
+AND {{NULL5}} = ({{NULL2}} / 0.5) AND {{NULL6}} = ({{NULL2}} * 20)
+```
+This is messy because it forces projection to have side effects.  Projection classically only cares about one tuple at a time, which makes it embarrassingly parallel, fast, and simple.  Now, we're introducing a type of projection that creates new rules that the entire world has to follow.  Instead, drawing on a predecessor of Mimir, we simply allow cells of a C-Table to contain any suspended computation.  In other words, in a classical database, all cells have to be `PrimitiveValue`s.  In a generalized C-Tables, a cell can be any `Expression`.  Continuing the example query, we'd get:
+```
+  Product   | Name     | RatingOutOfFive | FractionalRating    | PctRating
+ -----------+----------+-----------------+---------------------+--------------------
+  P123      | Apple 6s | {{NULL1}}       | [ {{NULL1}} / 5.0 ] | [ {{NULL1}} * 20 ]
+  P124      | iPhone 7 | 4.5             | 0.9                 | 90
+  P125      | Note 2   | {{NULL2}}       | [ {{NULL2}} / 5.0 ] | [ {{NULL2}} * 20 ]
+  P126      | Surface  | 4.0             | 0.8                 | 80
+```
+Expressions in square braces above are analogous to what PL calls a Future.  We don't know what `{{NULL1}}` and `{{NULL2}}` are yet, but once we plug values in, we can reduce those columns to specific primitive values.
+
+If you're being careful, you might notice that this still doesn't say much about how the values are assigned, or how more abstract correlations are captured. We'll get back to this below when we discuss models.  
+
+## Variable-Generating Relational Algebra
+
+Let's now say a few words about how C-Tables are created, at least in the abstract.  For more concrete examples and use cases, feel free to skip ahead and take a look at the discussion of Lenses below.  
+
+In principle, we could simply define a function that keeps allocating labeled nulls with fresh labels every time it's called.  However, it's useful to have more control: We want to be able to create multiple copies of the same labeled null in different parts of a query.
+
+So, we define a function, or more precisely a special AST node called a Variable Generating, or [VGTerm](http://doc.odin.cse.buffalo.edu/mimir/mimir/ctables/VGTerm.html) (defined in [CTables.scala](https://github.com/UBOdin/mimir/blob/master/src/main/scala/mimir/ctables/CTables.scala)).  A VGTerm creates new labeled nulls kind of like a hash function.  If you pass it the same parameters, you'll get back an identical labeled null.  The technical term for this is a Skolem Function.
+
+For example, consider the table `R`:
+```
+ A | B
+---+---
+ 1 | 1
+ 2 | 1
+ 3 | 2
+```
+If you run the (slightly oversimplified) query `SELECT A, VGTerm(B) AS B FROM R` then you'll get back:
+```
+ A | B
+---+-----------
+ 1 | {{NULL1}}
+ 2 | {{NULL1}}
+ 3 | {{NULL2}}
+```
+In other words, the first two rows are constructed with literally identical labeled nulls, because they both passed the same argument to the VGTerm.  Taken to an extreme, you can have the same label for every row.  Running the query `SELECT A, VGTerm() AS B FROM R` produces a table with exactly one, identical labeled null throughout.
+```
+ A | B
+---+-----------
+ 1 | {{NULL}}
+ 2 | {{NULL}}
+ 3 | {{NULL}}
+```
+
+#### Mimir's ROWID
+If you really do want to create unique labeled nulls for each and every row, you have two options.  First, if there's an evident key (e.g., `A` in the example above), you can use that.  Even if there isn't, Mimir provides an implicit key called `ROWID`.  Note that unlike `ROWID` in classical relational databases, which is an implicit feature of a table, Mimir allows `ROWID` to be used anywhere in a query.  For example, the following is a valid query in Mimir
+```
+SELECT ROWID FROM R, S
+```
+
+#### A VGTerm's Static Identity
+
+As it turns out just having a set of arguments isn't *completely* sufficient for our purposes.  We also need some static properties to distinguish different labeled nulls.  Thus, a [VGTerm](http://doc.odin.cse.buffalo.edu/mimir/mimir/ctables/VGTerm.html) is defined in terms of three parts: A Model, An Index, and a list of Arguments.  The Model and Index form the static part of a VGTerm's identity, while the Arguments create a dynamic (runtime) component.  We'll get back to discussing the Model and Index later, when we introduce Models.  For now, it's simply the case that if you have two VGTerms that have the same Model and Index, called on the same primitive values, you get back identical labeled nulls.
+
+#### Data Dependence
+
+One additional note is that we distinguish between Data-Independent VGTerms (VGTerms with no, or only constant-valued arguments), and Data-Dependent VGTerms (VGTerms that reference variables).  The reason for this is that Data-Independent VGTerms are guaranteed to create exactly one labeled null for the entire query output.  This allows us to do some nifty things that we'll talk about next.
+
+#### Generating C-Tables
+
+Earlier, we talked about a database **D** being non-deterministic and running a deterministic query over it.  But where does **D** come from?  VGTerms give us a way to create non-deterministic tables from deterministic data.  As a result, we give Relational Algebra with VGTerms a new name: Variable-Generating Relational Algebra (or VG-RA).  To create a new (C-)Table, we simply run a VG-RA query over an existing database table.  See Lenses below for some more concrete examples of this being used in practice.
+
+## Virtual C-Tables
+
+For a variety of reasons I'll discuss in a moment, **Mimir never materializes a C-Table**.  Let me repeat that.  **C-Tables exist solely as a way to think about what Mimir does, and *not* as part of the implementation**.  Remember this, because everything in Mimir's query compilation and evaluation pipeline is about creating the *illusion* that you're working with C-Tables, without ever actually creating one.  We call this illusion *Virtual C-Tables*.  
+
+#### Why doesn't Mimir actually use C-Tables?
+* **Labeled Nulls Don't Exist**: No major database vendor has support for labeled nulls.  This means that we'd need to create an entirely new database engine, preventing users from leveraging their existing infrastructure and creating more, unnecessary bugs.
+* **Approximations Aren't Enough**: There are a lot of [clever tricks](http://link.springer.com/chapter/10.1007/11965893_14) people have played to fake the lack of labeled nulls, but the typical approach is to limit one's self to C-Tables where each labeled null has a discrete, finite set of possible values.  This isn't always enough.
+* **Aggregation is Hard**: Generalized C-Tables can, in principle, encode the result of aggregate queries as a really *really* **really** big arithmetic expression.  However, such expressions can't really be encoded or analyzed efficiently.
+* **They're Expensive**: C-Tables have a tendency to do unpleasant things like turning equi-joins into cartesian products.  For example, in a join, any labeled null value joins with all values on the opposite side.  
+* **They're Unnecessary**: As we discuss [here](http://arxiv.org/abs/1601.00073), [here](http://odin.cse.buffalo.edu/papers/2016/QDB-Uncertainty-final.pdf), and in much more depth [here](http://odin.cse.buffalo.edu/papers/2017/ICDE-LastMile-submitted.pdf), full C-Tables are often overkill.  Depending on what the user wants, it may be possible to answer through some much simpler computations.
+
+
+#### So what does Mimir do instead?
+
+Mimir is perfectly happy to talk about *queries* that produce C-Tables, but will not actually try to evaluate such queries on its backend database.  Instead, we evaluate a simpler query that accomplishes a specific task that would normally be performed on a C-Table.  
+
+Remember that we define C-Tables in terms of VG-RA queries.  Those queries are never executed.  Rather, given a specific task, we rewrite the query into a classical, deterministic relational algebra (D-RA) query that produces a deterministic answer to that specific query.  Mimir is currently set up for three types of tasks:
+
+1. Create a new, **non-deterministic table** from existing data ([ViewManager](http://doc.odin.cse.buffalo.edu/mimir/mimir/views/ViewManager.html))
+2. Obtain a **best guess** of the query result ([Compiler](http://doc.odin.cse.buffalo.edu/mimir/mimir/exec/Compiler.html)).
+3. Generate an **explanation** for exactly one cell ([CTExplainer](http://doc.odin.cse.buffalo.edu/mimir/mimir/ctables/CTExplainer.html)).
+
+The rewritten query is then deployed to the backend database (`db.backend`, which is any subclass of [Backend](http://doc.odin.cse.buffalo.edu/mimir/mimir/sql/Backend.html)).
+
+#### Creating New C-Tables
+
+We never materialize a C-Table, so we can never do an `SELECT INTO ...` or `INSERT INTO ... (SELECT ...)` operation using VG-RA.  **All data stored in and manipulated by the backend database is deterministic**.  
+
+Instead, C-Tables are exclusively stored as views (See [ViewManager](http://doc.odin.cse.buffalo.edu/mimir/mimir/views/ViewManager.html)).  Views are then re-assembled into full query trees within Mimir as a query is compiled ([ResolveViews](http://doc.odin.cse.buffalo.edu/mimir/mimir/optimizer/ResolveViews.html)).
+
+Although not available yet, we plan to eventually [add support for materializing these views](https://github.com/UBOdin/mimir/issues/132) to improve performance.
+
+
+#### Generating (Annotated) Best Guesses
+
+A VG-RA query defines a set of possible worlds, and a value assignment selects one of those possible worlds.  We'll discuss how these value assignments are created in more depth when we discuss Models.  For now, you just need to know that we have a way to get the model to select one "Best" value assignment.  Plugging in values from this best guess assignment gives us a single deterministic table that we can have the backend evaluate.  Pulling this off requires that we tackle three problems:
+
+1. How do we 'plug in' values in the query without actually running it?
+2. What do we do about the fact that we're discarding all information about what values are uncertain?
+3. What do we do if the user actually does want more detail?
+
+##### Plugging in Best Guess Values
+
+Let's say you have a VG-RA query (presented here in SQL-ish).  This query, borrowed from our "Missing Value" lens, replaces values of B that are `null` with a fresh labeled null.
+```
+SELECT A, 
+       CASE WHEN B IS NULL THEN VGTerm(ROWID) ELSE B END AS B 
+FROM R
+```
+We'd like to be able to evaluate this query on the backend database, plugging in specific *best guess* values for each labeled null where necessary.  We've considered four approaches for use in Mimir.
+
+The conceptually simplest approach is to try to use a User-Defined Function and run something like the query
+```
+SELECT A, 
+       CASE WHEN B IS NULL THEN GetBestGuessFor(ROWID) ELSE B END AS B 
+FROM R
+```
+As of right now, this approach is entirely unsupported, as it requires the UDF to call back into the Mimir application.  This is unsupported in Oracle's SQL+ and pgSQL.  SQLite does support callbacks, and we tried out the idea in [an old branch of the code](https://github.com/UBOdin/mimir/blob/EvalStratComparison/src/main/scala/mimir/sql/sqlite/VGTermFunctions.scala).  The approach seemed to be the most performant, but the implementation was super messy and [never got ported back](https://github.com/UBOdin/mimir/issues/125).
+
+The second and third approaches both use a component of Mimir called the [BestGuessCache](http://doc.odin.cse.buffalo.edu/mimir/mimir/lenses/BestGuessCache.html).  Before running a query (typically as part of view creation in [LensManager](http://doc.odin.cse.buffalo.edu/mimir/mimir/lenses/LensManager.html)), the best guess cache pre-computes and stores all relevant best guess values, indexed by the VGTerm's arguments (i.e., the label).  
+
+One way to use the best guess cache is to insert the lookup directly as a nested subquery.
+```
+SELECT A, 
+       CASE WHEN B IS NULL THEN (SELECT GUESS FROM CACHE WHERE IDX=R.ROWID) ELSE B END AS B 
+FROM R
+```
+This was initially implemented as a bit of a hack in RAToSQL, since Mimir's VG-RA doesn't (yet) support expression-nested subqueries.  It might be nice to get it back at some point, but we found that our backend databases' optimizers weren't great at figuring out how to deal with joins if one side of the join predicate was a nested lookup query.  That led us to our third approach: Left-Outer Joins:
+```
+SELECT A, 
+       CASE WHEN B IS NULL THEN CACHE.GUESS ELSE B END AS B 
+FROM R LEFT OUTER JOIN CACHE ON (R.ROWID = CACHE.IDX)
+```
+It's not ideal, but this is what happens in Mimir right now.
+
+The last approach only works for some VGTerms.  Specifically, if we have a data-independent VGTerm, like for example the following query used by our Schema Matching lens:
+```
+SELECT A,
+       CASE VGTerm() WHEN 'B' THEN B 
+                     WHEN 'C' THEN C 
+                     ELSE NULL 
+       END AS B
+FROM R
+```
+The value of the VGTerm is not data-dependent and has the same value throughout the entire query.  This means we can evaluate it as part of query compilation.  In other words, if the best guess assignment to the single labeled null it is "B", then we can just evaluate the following query:
+```
+SELECT A,
+       CASE 'B' WHEN 'B' THEN B 
+                WHEN 'C' THEN C 
+                ELSE NULL 
+       END AS B
+FROM R
+```
+or equivalently, just
+```
+SELECT A, B FROM R
+```
+
+##### Uncertainty Annotations
+
+##### Provenance Tracking
+
+
 
 ## Models
 
