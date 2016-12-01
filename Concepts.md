@@ -416,11 +416,20 @@ Although not available yet, we plan to eventually [add support for materializing
 
 #### Generating (Annotated) Best Guesses
 
-A VG-RA query defines a set of possible worlds, and a value assignment selects one of those possible worlds.  We'll discuss how these value assignments are created in more depth when we discuss Models.  For now, you just need to know that we have a way to get the model to select one "Best" value assignment.  Plugging in values from this best guess assignment gives us a single deterministic table that we can have the backend evaluate.  Pulling this off requires that we tackle three problems:
+One of the main goals of Mimir is to make uncertainty accessible, and a large part of this is avoiding overwhelming the user with too much information.  The user's first interaction with uncertain data is through query results.  We avoid overwhelming them by providing a very simple interface: 
+* Labeled nulls are replaced with the system's best guess for what should go there
+* Values based on or derived from labeled nulls are clearly identified as such (by red highlighting).
+That is, when the user poses a query over uncertain data, the response we give them at first is the system's best guess at a response, with "guesses" highlighted in red.
 
-1. How do we 'plug in' values in the query without actually running it?
-2. What do we do about the fact that we're discarding all information about what values are uncertain?
-3. What do we do if the user actually does want more detail?
+We'll talk about guessing and Models in greater depth below, but for now, just assume that we have a way of getting a value assignment from the system (that is, a PrimitiveValue for each labeled null) that represents a "Best Guess", and use that to define the "Best" possible world.  
+
+In short, we have a VG-RA query, and an assignment of values to each labeled null in the resulting C-Table.  There are three challenges that we need to tackle to produce the Best Guess result.
+
+1. How do we 'plug in' the best guess values into the query without materializing the C-Table first?
+2. How do we identify which cells/rows to highlight as uncertain?
+3. How do we make it possible for the user to get more detail?
+
+Let's look at each challenge in turn.
 
 ##### Plugging in Best Guess Values
 
@@ -478,11 +487,17 @@ or equivalently, just
 ```
 SELECT A, B FROM R
 ```
+This functionality for plugging in and simplifying data-independent VGTerms resides in [InlineVGTerms](http://doc.odin.cse.buffalo.edu/mimir/mimir/optimizer/InlineVGTerms$.html).
 
 ##### Uncertainty Annotations
 
+**Note:** The components of Mimir discussed in this section are in flux.  In our ongoing effort to [merge Mimir and GProM](http://vizierdb.info), portions of the functionality discussed here will be migrated to use existing capabilities of [GProM](http://www.cs.iit.edu/~dbgroup/research/gprom.php).  
+
+Plugging in best guesses is only part of the solution.  We still need to be able to communicate to the front-end which cells and rows to highlight.  That is, we need to be able to identify which cells have values that are, or are derived from labeled nulls, and which rows have a condition annotation based on a labeled null.  
+
 ##### Provenance Tracking
 
+**Note:** The components of Mimir discussed in this section are in flux.  In our ongoing effort to [merge Mimir and GProM](http://vizierdb.info), portions of the functionality discussed here will be migrated to use existing capabilities of [GProM](http://www.cs.iit.edu/~dbgroup/research/gprom.php).  
 
 
 ## Models
