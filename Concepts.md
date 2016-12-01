@@ -565,8 +565,24 @@ Provenance's counterpart, [Tracer](http://doc.odin.cse.buffalo.edu/mimir/#mimir.
 
 #### Explaining Uncertainty
 
+After we present the user with a best guess query result, we want the user to be able to explore the uncertainty of the result in greater depth.  The [CTExplainer](http://doc.odin.cse.buffalo.edu/mimir/mimir/ctables/CTExplainer.html) class provides support for generating more detailed summaries of uncertainty in a given cell or row.  The key methods are `explainCell`, which takes a query, a [provenance token](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/RowIdPrimitive.html), and a column name, and `explainRow` which only takes the first two.  
 
+To generate an explanation, [CTExplainer](http://doc.odin.cse.buffalo.edu/mimir/mimir/ctables/CTExplainer.html) essentially materializes exactly one row of a Generalized C-Table.  Let's go through the process step-by-step.
 
+1. [CTExplainer](http://doc.odin.cse.buffalo.edu/mimir/mimir/ctables/CTExplainer.html) uses [Tracer](http://doc.odin.cse.buffalo.edu/mimir/#mimir.provenance.Tracer$) to transform the input query into one that computes *exactly* the one row for which we have a [provenance token](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/RowIdPrimitive.html).  
+
+2. [CTExplainer](http://doc.odin.cse.buffalo.edu/mimir/mimir/ctables/CTExplainer.html) uses rules best explained [here](http://odin.cse.buffalo.edu/papers/2015/VLDB-lenses-final.pdf) to "percolate" **all** VGTerms into a single projection at the top of the query, leaving only a deterministic query below.
+
+3. [CTExplainer](http://doc.odin.cse.buffalo.edu/mimir/mimir/ctables/CTExplainer.html) uses the backend to evaluate everything except that final projection and then replaces all of the [Var](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Var.html)s with their values from the backend.  The result is an [Expression](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Expression.html) that is exactly the future that we'd get in a C-Table.  
+
+Using this future, and a capability that Models provide for generating sample values, [CTExplainer](http://doc.odin.cse.buffalo.edu/mimir/mimir/ctables/CTExplainer.html) generates several values, any of the following that are applicable:
+* A set of example values.
+* 95% confidence bounds. (for numerical values)
+* Expectation and Standard Deviation (for numerical values)
+* Approximate Probability (for boolean values)
+* A list of human-readable explanations for the sources of uncertainty affecting the result.
+
+These values are returned encapsulated in one of several subclasses of [Explanation](http://doc.odin.cse.buffalo.edu/mimir/mimir/ctables/Explanation.html), or as a JSON object.
 
 ## Models
 
