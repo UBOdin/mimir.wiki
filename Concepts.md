@@ -495,9 +495,77 @@ This functionality for plugging in and simplifying data-independent VGTerms resi
 
 Plugging in best guesses is only part of the solution.  We still need to be able to communicate to the front-end which cells and rows to highlight.  That is, we need to be able to identify which cells have values that are, or are derived from labeled nulls, and which rows have a condition annotation based on a labeled null.  
 
+This happens in two components of Mimir.  First, there is a function in [CTPercolator](http://doc.odin.cse.buffalo.edu/mimir/mimir/ctables/CTPercolator$.html) called `percolateLite`.  The main goal of this function is add a set of new "annotation" columns that tell us which cells/rows are deterministic.  Let's illustrate with an example.  Start with some data, let's call the table `R`:
+```
+ A | B
+---+------
+ 1 | null
+ 2 | 4
+```
+Now let's have a simple variable-generating query (the Missing Value query from before).
+```
+SELECT A, CASE WHEN B IS NULL THEN VGTerm(ROWID) ELSE B END AS B FROM R
+```
+Let's say that the guess for the first row is `3`.  In that case, when we run the best guess query, we'll get:
+```
+ A | B
+---+----
+ 1 | 3
+ 2 | 4
+```
+But we also want to track which columns and rows are deterministic.  The goal of `percolateLite` is to create a table that looks more like:
+```
+ A | B | A_IS_DET | B_IS_DET | ROW_IS_DET
+---+---+----------+----------+------------
+ 1 | 3 |   YES    |    NO    |    YES
+ 2 | 4 |   YES    |   YES    |    YES
+```
+The added `_IS_DET` columns carry 1 bit of information: Whether or not each column/row in the original table is deterministic.  If NO, the cell/row will be highlighted in red when it is displayed to the user.
+
+To create the `_IS_DET` columns, `percolateLite` relies on a helper method in [CTAnalyzer](http://doc.odin.cse.buffalo.edu/mimir/mimir/ctables/CTAnalyzer$.html) called `compileDeterministic`.  This function analyzes an [Expression](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Expression.html) to figure out under what conditions the expression are guaranteed to be deterministic.  The basic rules are:
+* If the expression is a [PrimitiveValue](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/PrimitiveValue.html), it's always deterministic.
+* If the expression is a [VGTerm](http://doc.odin.cse.buffalo.edu/mimir/mimir/ctables/VGTerm.html), it's always non-deterministic.
+* If the expression is a [Var](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Var.html), it's whatever the referenced variable is.
+* If the expression is anything except something listed above, or a [Conditional](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Conditional.html), or [And/Or expression](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Arithmetic.html), it's deterministic if **all** of its children are deterministic.
+
+We special case [Conditional](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Conditional.html)s (i.e., If-Then-Else expressions), because they can create situations where the expression is non-deterministic only for certain rows.
+* When the If condition is non-deterministic, everything is non-deterministic
+* When the If condition and Then clause are deterministic, but the Else clause is non-deterministic, then the entire expression is deterministic on rows of data where the If condition is satisfied.
+* When the If condition and Else clause are deterministic, but the Then clause is non-deterministic (as in the missing value example), then the entire expression is deterministic on rows of data where the If condition is *not* satisfied.
+
+And/Or expressions follow similar rules (e.g., `X AND Y` is deterministic when X is deterministically false)
+
+Thus, `percolateLite` will create a query of the form
+```
+SELECT A, CASE WHEN B IS NULL THEN VGTerm(ROWID) ELSE B END AS B 
+       'YES' AS A_IS_DET, 
+       CASE WHEN B IS NULL THEN 'NO' ELSE 'YES' END AS B
+       'YES' AS ROW_IS_DET
+FROM R
+```
+As an optimization, `percolateLite` observes that `A_IS_DET` and `ROW_IS_DET` are independent of the data and returns a simpler query.  This, combined with efforts to avert name collisions, is the source of most, if not all of the complexity in the function.  
+
+Before replacing VGTerms with their best guess lookup equivalents, [Compiler](http://doc.odin.cse.buffalo.edu/mimir/mimir/exec/Compiler.html) will call `percolateLite` to extend the results.  Then, after executing the query, but before returning the query results, it wraps the [ResultSet](http://docs.oracle.com/javase/8/docs/api/java/sql/ResultSet.html) in a special [ResultSetIterator](http://doc.odin.cse.buffalo.edu/mimir/mimir/exec/ResultSetIterator.html) that hides these special annotation columns from its output schema and instead exposes them through a programmatic API (the `deterministicCol()` and `deterministicRow()` methods).  
+
 ##### Provenance Tracking
 
 **Note:** The components of Mimir discussed in this section are in flux.  In our ongoing effort to [merge Mimir and GProM](http://vizierdb.info), portions of the functionality discussed here will be migrated to use existing capabilities of [GProM](http://www.cs.iit.edu/~dbgroup/research/gprom.php).  
+
+The last part of basic query execution is making it possible to get more information about uncertainty in a specific row or cell.  To accomplish this, we will need to be able to repeatedly re-derive exactly one row of the data (i.e., the cell's row).  
+
+We accomplish this by adding another annotation column (technically several annotation columns) that uniquely identifies each output row.   The code responsible for creating this annotation is in the [Provenance](http://doc.odin.cse.buffalo.edu/mimir/mimir/provenance/Provenance$.html) object.  Its `compile` method adds one or more columns to its input query that can be used to uniquely identify each row of the output.
+* A Table's implicit ROWID attribute uniquely identifies each row.
+* A Project or Select uses the unique identifier of its input query
+* A Join combines unique identifiers from both of its inputs
+* A Union adds another identifier column that identifies whether each row came from the Left- or Right-hand side of the Union.
+* An Aggregate uniquely identifies each output row with the group-by attributes.
+Incidentally, these identifier columns are what makes it possible to use `ROWID` anywhere in the query.
+
+Provenance's counterpart, [Tracer](http://doc.odin.cse.buffalo.edu/mimir/#mimir.provenance.Tracer$) can then reverse-engineer the query and combine it with a provenance token (represented by the [RowIdPrimitive](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/RowIdPrimitive.html) class) to reconstruct exactly the one row of data that we're asking for.  
+
+#### Explaining Uncertainty
+
+
 
 
 ## Models
