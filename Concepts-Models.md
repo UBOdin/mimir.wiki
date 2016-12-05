@@ -1,4 +1,4 @@
-# Interfacing With ML: Models and Lenses
+# Interfacing With ML Tools: Models and Lenses
 
 In the previous section we talked about incomplete databases, databases that had placeholders.  Now let's look at how those placeholders get filled in.  There are two main parts.  First, a [Model](http://doc.odin.cse.buffalo.edu/mimir/mimir/models/Model.html) abstractly defines how to "plug in" values for one or more placeholders.  Second, Mimir provides a set of task-specific rules called Lenses that simultaneously instantiate both a C-Table View along with the Model(s) necessary to plug in values for it.
 
@@ -80,11 +80,39 @@ The second approach is to write a custom serializer.  The `serialize()` method o
 
 The set of models supported by Mimir is growing.  Some basic example models include:
 
-* [WekaModel](https://github.com/UBOdin/mimir/blob/master/src/main/scala/mimir/models/WekaModel.scala): An example of an Imputation model, using the Weka library's classifiers to predict missing values.
+* [WekaModel](https://github.com/UBOdin/mimir/blob/master/src/main/scala/mimir/models/WekaModel.scala): An example of an Imputation model, using the Weka library's classifiers to predict missing values.  The WekaModel needs to be provided a query and a column to train on.
 * [EditDistanceMatch](https://github.com/UBOdin/mimir/blob/master/src/main/scala/mimir/models/EditDistanceMatchModel.scala): An example of a Schema Matching model, selecting the pair of columns to associate by using string edit distance between the column names using Apache Lucene.
 * [TypeInference](https://github.com/UBOdin/mimir/blob/master/src/main/scala/mimir/models/TypeInferenceModel.scala): Uses majority voting to assign a type to one column of data.
+* [DefaultMetaModel](https://github.com/UBOdin/mimir/blob/master/src/main/scala/mimir/models/DefaultMetaModel.scala): An example of a "Meta Model" that serves as a selector between several different types of models.  See [LensUtils.scala](https://github.com/UBOdin/mimir/blob/ViewManager/src/main/scala/mimir/lenses/LensUtils.scala) for more details.
 
 
 ## Lenses
 
-To be written...
+Mimir presently does not expose Models directly to the user.  Rather, Mimir provides users with higher-level primitives that accomplish specific goals like repairing (imputing) missing values or creating the UNION of two tables with different schemas.  Concretely, these primitives, called Lenses, define a procedure for constructing: (1) a VG-RA query that transforms the data in the desired way, and (2) a set of (already trained) models for filling in placeholders in the query.
+
+The most common way for a Lens to be instantiated is with a `CREATE LENS` statement:
+```
+CREATE LENS name
+AS select_query
+WITH lens_type(arg1, arg2, ...)
+```
+`CREATE LENS` behaves like `CREATE VIEW`.  The user defines a query in the `AS` clause and a single transformation using the `WITH` clause.  The statement essentially defines a view based on the non-deterministically transformed data.
+
+#### Defining/Instantiating Lenses
+
+Note that unlike Models, there is no explicit Lens class to inherit from.  Instead, types of Lenses are defined by constructors with the signature:
+```
+(Database,String,Operator,List[Expression]) => (Operator,List[Model])
+```
+Apart from a pointer to the database itself, these arguments are drawn directly from the `CREATE LENS` statement (`name`, `select_query`, `argN`).  The return value is the view query (as an `Operator`) and the models that the operator relies on (as a `List[Model]`).
+
+The class [LensManager](http://doc.odin.cse.buffalo.edu/mimir/mimir/lenses/LensManager.html), defined in [LensManager.scala](https://github.com/UBOdin/mimir/blob/master/src/main/scala/mimir/lenses/LensManager.scala) handles `CREATE LENS` statements.  It looks up and invokes the appropriate Lens constructor, creates a view around the returned operator, and persists all of the returned models (associating them with the Lens as an owner).  Please note once again that **LensManager handles persistence** and that the constructors *should not* try to interact directly with ModelManager or ViewManager.
+
+As of right now, lens categories are hard-coded into [LensManager.scala](https://github.com/UBOdin/mimir/blob/master/src/main/scala/mimir/lenses/LensManager.scala).  To define a new lens, define an appropriate constructor method and add it to the `lensTypes` variable.  
+
+
+#### Meta-Model Lenses and the Model Registry
+
+Some lenses admit a variety of different approaches to solving the problem they're trying to attack.  For example, schema matching can occur through edit-distance, by matching histograms, or in a variety of other ways.  Concretely, lenses including `MISSING_VALUE` ([MissingValueLens.scala](https://github.com/UBOdin/mimir/blob/master/src/main/scala/mimir/lenses/MissingValueLens.scala))and `SCHEMA_MATCHING` ([SchemaMatchingLens.scala](https://github.com/UBOdin/mimir/blob/master/src/main/scala/mimir/lenses/SchemaMatchingLens.scala)) use what we call a Meta Model.
+
+The idea is to define multiple, context-driven models for value repair.  In any given situation, not all of those models are going to be useful.  Each of those lenses looks through the set of candidates and creates a new model to choose between them.  As of right now, the [DefaultMetaModel](http://doc.odin.cse.buffalo.edu/mimir/mimir/models/DefaultMetaModel.html) isn't particularly intelligent about how it does this (it picks the first model on the list), but there's space for defining a more comprehensive approach.
