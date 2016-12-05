@@ -18,9 +18,9 @@ Internally, Mimir represents queries in an adapted form of Codd's [Relational Al
 
 This section provides an overview of components of Mimir designed to help wrap around a classical database.
 
-#### [C-Tables and Probabilistic Databases](Concepts-CTables)
+#### [C-Tables and Incomplete Databases](Concepts-CTables)
 
-To capture ambiguity and uncertainty in data, Mimir uses an encoding strategy called Virtual C-Tables.  This section begins by introducing principles of probabilistic databases, starting with the high-level conceptual Possible Worlds Semantics, before introducing successively more refined and practical representations (V-Tables, C-Tables, and Virtual C-Tables).
+To capture ambiguity and uncertainty in data, Mimir uses an encoding strategy called Virtual C-Tables.  This section begins by introducing principles of incomplete databases, starting with the high-level conceptual Possible Worlds Semantics, before introducing successively more refined and practical representations (V-Tables, C-Tables, and Virtual C-Tables).
 
 #### [Wrapping ML Tools](Concepts-Models)
 
