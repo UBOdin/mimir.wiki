@@ -19,7 +19,7 @@ This may be a little abstract, so let's go through an example based on [Schrödi
 ---------+---------      OR       ---------+---------
  Fluffy  | Alive                   Fluffy  | Dead
 ```
-These are the **possible worlds**, the possible states of the database that in this case consists of just one table.  Let's say he runs a query on this table, like for example `SELECT COUNT(*) AS cats FROM box WHERE status = 'Alive'`.  Under possible worlds semantics, this produces 2 possible results:
+These are the **possible worlds**, the possible states of the database that in this case consists of just one table.  Let's say Schrödinger runs a query on this table, like for example `SELECT COUNT(*) AS cats FROM box WHERE status = 'Alive'`.  Under possible worlds semantics, this produces 2 possible results:
 ```
  cats              cats
 ------     OR     ------
@@ -302,7 +302,7 @@ SELECT A,
        CASE WHEN B IS NULL THEN GetBestGuessFor(ROWID) ELSE B END AS B 
 FROM R
 ```
-As of right now, this approach is entirely unsupported, as it requires the UDF to call back into the Mimir application.  This is unsupported in Oracle's SQL+ and pgSQL.  SQLite does support callbacks, and we tried out the idea in [an old branch of the code](https://github.com/UBOdin/mimir/blob/EvalStratComparison/src/main/scala/mimir/sql/sqlite/VGTermFunctions.scala).  The approach seemed to be the most performant, but the implementation was super messy and [never got ported back](https://github.com/UBOdin/mimir/issues/125).
+As of right now, this approach is supported only on SQLite, as it requires the UDF to call back into the Mimir application.  This is unsupported in Oracle's SQL+ and pgSQL (as far as we know).  This feature is enabled by default in the test cases, and can be enabled in the command line interface with `-X INLINE-VG`
 
 The second and third approaches both use a component of Mimir called the [BestGuessCache](http://doc.odin.cse.buffalo.edu/mimir/mimir/lenses/BestGuessCache.html).  Before running a query (typically as part of view creation in [LensManager](http://doc.odin.cse.buffalo.edu/mimir/mimir/lenses/LensManager.html)), the best guess cache pre-computes and stores all relevant best guess values, indexed by the VGTerm's arguments (i.e., the label).  
 
