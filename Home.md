@@ -1,11 +1,12 @@
 # User Documentation
 
-* [Mimir Documentation](http://mimirdb.info/whitepaper.html)
+* [Mimir Overview](http://mimirdb.info/whitepaper.html)
+* [Mimir SQL](Mimir_SQL)
 
 # Developer Documentation
 
 * [Development Guidelines](Development)
-* [Hacking on the Web UI](Web Interface)
+* [Hacking on the Web UI](Web_Interface)
 * [Roadmap](Roadmap)
 * [Mimir Concepts](Concepts)
 
