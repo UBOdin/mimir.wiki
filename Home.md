@@ -1,7 +1,7 @@
 # User Documentation
 
 * [Mimir Overview](http://mimirdb.info/whitepaper.html)
-* [Mimir SQL](Mimir_SQL)
+* [Mimir SQL](Mimir-SQL)
 
 # Developer Documentation
 
