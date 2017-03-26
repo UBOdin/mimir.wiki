@@ -15,6 +15,6 @@ java -jar Mimir.jar [options]
 
 * **--db [db path]**: Specify the path to the db to use.  (Default: 'debug.db)
 * **--driver [sqlite|oracle|gprom]**: Specify which database driver to use.
-* **--X[experimental-opt]**: Activate an experimental option
-    * **--XINLINE-VG**: Enable variable generation inlining (makes queries faster, but only supported in SQLite)
-    * **--XSILENT-TEST**: Iterate through, but do not print the results of queries (for performance testing)
+* **-X[experimental-opt]**: Activate an experimental option
+    * **-XINLINE-VG**: Enable variable generation inlining (makes queries faster, but only supported in SQLite)
+    * **-XSILENT-TEST**: Iterate through, but do not print the results of queries (for performance testing)
