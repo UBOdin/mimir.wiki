@@ -2,7 +2,7 @@
 
 * [Mimir Overview](http://mimirdb.info/whitepaper.html)
 * [Mimir SQL](Mimir-SQL)
-* [Mimir CLI](Mimir-CLI)
+* [Mimir Command Line Interface](Mimir-CLI)
 
 # Developer Documentation
 
