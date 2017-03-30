@@ -18,3 +18,4 @@ java -jar Mimir.jar [options]
 * **-X[experimental-opt]**: Activate an experimental option
     * **-XINLINE-VG**: Enable variable generation inlining (makes queries faster, but only supported in SQLite)
     * **-XSILENT-TEST**: Iterate through, but do not print the results of queries (for performance testing)
+    * **-XNO-BG-CACHE**: Disable best guess cache construction.
