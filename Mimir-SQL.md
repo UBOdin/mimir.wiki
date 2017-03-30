@@ -31,6 +31,8 @@ source :=
 
 Mimir generally supports most SQL92 features in `SELECT` queries.  Mimir's support for aggregate and non-aggregate functions is still a work in progress.  See the [Functions](Functions) documentation for more details.
 
+------
+
 # ANALYZE
 ```
 'ANALYZE' [[column 'IN'] rowid 'OF'] query
@@ -40,13 +42,36 @@ Explain an uncertainty annotation for the specified relation, row, or cell.
 * **rowid but not column**: List all sources of uncertainty that affect the presence of the specified row in the table.
 * **rowid + column**: List all sources of uncertainty that might affect the value of the specified cell.
 
-To obtain the `rowid` for a given row of a query, add the `ROWID()` function to the query's outermost `SELECT`.  
+To obtain the `rowid` for a given row of a query, add the `ROWID()` function to the query's outermost `SELECT`.  Alternatively, just write a select query that produces a single row and you'll get the same effect.
+
+------
 
 # FEEDBACK
 ```
 'FEEDBACK' variable_expression 'IS' value
 ```
 Provide feedback, repairing a given source of uncertainty.  To obtain the variable expression needed to repair a source of uncertainty, use `ANALYZE`.
+
+------
+
+# LOAD
+```
+'LOAD' file_path_string [ AS name ]
+```
+Load the specified file into the database and prepare it for use.  Depending on the format, one or more lenses and/or adaptive schemas will be created wrapping the data.  If a table name is specified, this name will be used for the newly created table or adaptive schema.  Otherwise the base name of the file will be used.
+
+Presently, Mimir only supports loading of `CSV` files.  We expect to support loading `JSON` files soon (tm).
+
+### CSV
+
+CSV files are loaded using the Apache Commons CSV parser into a single table.  Mimir makes every effort to recover from malformed CSV: Under-sized rows are padded, Over-sized rows are trimmed, Lines that break CommonsCSV are dropped.  At present, these errors are logged to the console, but not persisted. 
+
+The behavior of the CSV loader differs depending on whether a table with the same name already exists.  If there is such a table, rows of the CSV are loaded into this table according to its schema.
+
+If there is no table with the same name, a new table is created with the `_RAW` suffix, contents of the CSV file are loaded into it as string attributes, and a new Type Inference lens with the specified name is created.
+
+
+------
 
 # EXPLAIN
 ```
