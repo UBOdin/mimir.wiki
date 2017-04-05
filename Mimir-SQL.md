@@ -85,7 +85,7 @@ tableOption :=
   | 'INDEX' '(' attrName[, attrName[, ...]] ')'
 ```
 
-Create one of several types of database objects.  `CREATE TABLE` and `CREATE VIEW` function like they do in a classical database.  `CREATE LENS` and `CREATE ADAPTIVE SCHEMA` are specific to Mimir.  See [Lens Documentation](LensDocs) for more details.
+Create one of several types of database objects.  `CREATE TABLE` and `CREATE VIEW` function like they do in a classical database.  `CREATE LENS` and `CREATE ADAPTIVE SCHEMA` are specific to Mimir.  See [Lens Documentation](Lenses-and-Adaptive-Schemas) for more details.
 
 ------
 
