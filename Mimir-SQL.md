@@ -70,6 +70,22 @@ The behavior of the CSV loader differs depending on whether a table with the sam
 
 If there is no table with the same name, a new table is created with the `_RAW` suffix, contents of the CSV file are loaded into it as string attributes, and a new Type Inference lens with the specified name is created.
 
+------
+
+# CREATE
+```
+'CREATE' 
+  | 'TABLE' tableName '(' attrName type[, attrName type[, ...]][, tableOption] ')'
+  | 'VIEW' viewName 'AS' query
+  | 'LENS' lensName 'AS' query 'WITH' lensType '(' lensParameters ')'
+  | 'ADAPTIVE' 'SCHEMA' schemaName 'AS' query 'WITH' extractor '(' extractorParameters ')'
+
+tableOption :=
+  | 'PRIMARY' 'KEY' '(' attrName[, attrName[, ...]] ')'
+  | 'INDEX' '(' attrName[, attrName[, ...]] ')'
+```
+
+Create one of several types of database objects.  `CREATE TABLE` and `CREATE VIEW` function like they do in a classical database.  `CREATE LENS` and `CREATE ADAPTIVE SCHEMA` are specific to Mimir.  See [Lens Documentation](LensDocs) for more details.
 
 ------
 
