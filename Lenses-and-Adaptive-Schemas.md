@@ -1,8 +1,10 @@
-Mimir uses data cleaning operators called Lenses and Adaptive Schemas to automate the preliminary steps of data curation.  Lenses transform one table at a time, while Adaptive Schemas streamline the process of shredding data into relational form.  In this section, we outline what you can do with each.
+Mimir uses data cleaning operators called Lenses and Adaptive Schemas to automate the preliminary steps of data curation.  To do this, Mimir needs to make guesses about how to transform your data.  Mimir will make the best guesses that it can, but it can't always be right.
 
-Both lenses and adaptive schemas make guesses, and so you're not locked into the changes they apply.  Mimir warns you whenever you run a query that it's making guesses about (with attributes in red or rows in grey).  You can use `ANALYZE` to identify which guesses it made, and `FEEDBACK` to confirm or correct any of these guesses.
+Instead, Mimir will communicate with you about what it's doing to your data: you're not locked into the choices it makes.  Mimir will warns you whenever you run a query that it's making guesses about (with attributes in red or rows in grey).  You can use `ANALYZE` to identify which guesses it made, and `FEEDBACK` to confirm or correct any of these guesses.
 
 # Lenses
+
+Lenses transform one table at a time, typically to enforce some sort of constraint or cleaning process on the table.  Lenses behave like views, but produce outputs that have been cleaned in one of several ways.
 
 ## TYPE_INFERENCE
 
@@ -49,4 +51,8 @@ The key repair lens is analogous to `SELECT DISTINCT`, but more like a group-by 
 * **option**: One of the following options may be specified as arguments
     * `SCORE_BY(scoreCol)`: scoreCol identifies one of the input columns to use to assign a ranking to conflicted rows.  Instead of picking arbitrarily, Mimir will pick values from the row with the highest score when resolving conflicts.
     * `ENABLE(FAST_PATH)`: an experimental optimization that precaches a list of already unique keys. When the data is already mostly clean, this can significantly improve query performance.
+
+
+
+# Adaptive Schemas
 
