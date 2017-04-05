@@ -53,6 +53,31 @@ The key repair lens is analogous to `SELECT DISTINCT`, but more like a group-by 
     * `ENABLE(FAST_PATH)`: an experimental optimization that precaches a list of already unique keys. When the data is already mostly clean, this can significantly improve query performance.
 
 
-
 # Adaptive Schemas
+
+Adaptive schemas dynamically shred some input data, dynamically creating new relational tables that provide an easier-to-digest, more representative view on your data.  Like Lenses, the shredding process relies on guesses.  To explore and interact with the views, you can use Mimir's system catalog tables.
+
+To see all the available tables:
+```
+SELECT * FROM mimir_sys_tables
+```
+
+To see all the attributes for table 'BOB', use
+
+```
+SELECT * FROM mimir_sys_attrs WHERE attr_name = 'BOB'
+```
+
+Like queries over lenses, attributes and tables may be listed as uncertain.  Like lenses, you can use `ANALYZE` and `FEEDBACK` to assess, confirm, and/or correct Mimir's guesses about how to shred the schema.
+
+Tables in a given adaptive schema can be referenced as `schemaName.tablename`
+
+
+## DISCALA_ABADI
+
+The DiScala/Abadi adaptive schema generator implements a schema normalization technique proposed by [Michael DiScala and Daniel Abadi](http://dl.acm.org/citation.cfm?id=2882924).  This technique detects weak functional dependencies in its input, grouping attributes by shared dependencies, and creating master-detail views for each group.  Common use cases include exploring CSV files with significant denormalized data.
+
+```
+'CREATE' 'ADAPTIVE' 'SCHEMA' schemaName 'AS' query 'WITH' 'DISCALA_ABADI' '(' ')'
+```
 
