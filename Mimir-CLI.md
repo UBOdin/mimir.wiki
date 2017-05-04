@@ -3,8 +3,8 @@ This page outlines how to interact with mimir on the command line.
 ## Getting Mimir
 
 Download the latest self-contained jar:
-* [v0.2-SNAPSHOT](http://maven.mimirdb.info/mimirdb/mimir-core_2.11/0.2-SNAPSHOT/Mimir.jar)
-* [v0.1](http://maven.mimirdb.info/mimirdb/mimir-core_2.10/0.1/Mimir.jar)
+* [v0.2-SNAPSHOT](http://maven.mimirdb.info/info/mimirdb/mimir-core_2.11/0.2-SNAPSHOT/Mimir.jar)
+* [v0.1](http://maven.mimirdb.info/info/mimirdb/mimir-core_2.10/0.1/Mimir.jar)
 
 Run it with 
 ```
