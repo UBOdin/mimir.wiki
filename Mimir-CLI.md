@@ -8,7 +8,15 @@ Download the latest self-contained jar:
 
 Run it with 
 ```
-java -jar Mimir.jar [options]
+$> java -jar Mimir.jar [options]
+```
+
+Or install with Homebrew
+
+```
+$> brew tap UBOdin/ubodin
+$> brew install mimir
+$> mimir -?
 ```
 
 ## Command Line Options
