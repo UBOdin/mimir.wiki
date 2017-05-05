@@ -16,7 +16,7 @@ Or install with Homebrew
 ```
 $> brew tap UBOdin/ubodin
 $> brew install mimir
-$> mimir -?
+$> mimir --help
 ```
 
 ## Command Line Options
