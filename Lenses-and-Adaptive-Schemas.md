@@ -65,7 +65,7 @@ SELECT * FROM mimir_sys_tables
 To see all the attributes for table 'BOB', use
 
 ```
-SELECT * FROM mimir_sys_attrs WHERE attr_name = 'BOB'
+SELECT * FROM mimir_sys_attrs WHERE table_name = 'BOB'
 ```
 
 Like queries over lenses, attributes and tables may be listed as uncertain.  Like lenses, you can use `ANALYZE` and `FEEDBACK` to assess, confirm, and/or correct Mimir's guesses about how to shred the schema.
