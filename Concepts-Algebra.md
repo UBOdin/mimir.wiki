@@ -37,16 +37,47 @@ Another special-case of the [Expression](http://doc.odin.cse.buffalo.edu/mimir/m
 
 #### Evaluating Expressions
 
-The [Eval](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Eval$.html) object is used to evaluate expressions within Mimir.  It provides several interfaces:
-* `Eval.eval()` will evaluate an expression, returning a `PrimitiveValue`.  It optionally takes a `Map[String,PrimitiveValue]` scope parameter that defines primitives to 'plug in' for variables.  A runtime error occurs if the scope parameter is not given, or if the scope does not include a variable that is referenced.
-* `Eval.simplify()` will attempt to evaluate as much of an expression as possible, returning either the same expression or a slightly simpler version.  For example `(1+2)*x` will become `3*x`.
-* `Eval.inline()` is similar to simplify, but allows variables to be replaced with a new expression.
+The [Eval](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Eval.html) class is used to evaluate expressions within Mimir.  A canonical instance of this class may be found as `db.interpreter`.  The core method is `Eval.eval()` will evaluate an expression, which returns a `PrimitiveValue`.  It optionally takes a `Map[String,PrimitiveValue]` scope parameter that defines primitives to 'plug in' for variables.  A runtime error occurs if the scope parameter is not given, or if the scope does not include a variable that is referenced.
 
-Eval uses the [FunctionRegistry](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/FunctionRegistry$.html) object to figure out how to evaluate functions.  
+Eval has helper methods for typed evaluation:
+* `evalBool(e: Expression): Boolean`
+* `evalFloat(e: Expression): Double`
+* `evalInt(e: Expression): Long`
+* `evalString(e: Expression): String`
+
+#### Types
+It is sometimes necessary to determine what type an expression evaluates to.  The [Typechecker](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Typechecker.html) class is used to determine the types of an expression (or a query operator).  Use `Typechecker.typeOf(expression)` to derive the type.  If the expression contains variables, you must also define the types of these variables.  If you pass an operator instance as the second argument, the Typechecker will use the inferred types of tuples in the output.  You may also pass a Map or function from `String => Type`. 
+
+#### Functions
+Functions are defined in a [FunctionRegistry](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/FunctionRegistry.html) object passed to eval.  A canonical instance of this class may be found as `db.functions`.  New functions may be defined by calling `FunctionRegistry.register`, which requires:
+* The (upper-case) name of the function.
+* A function (Seq[PrimitiveValue] => PrimitiveValue) for evaluating the function.
+* A function (Seq[Type] => Type) for inferring the function's type.
+
+Alternatively, you may define functions as native expressions with `FunctionRegistry.registerExpression`: 
+* The (upper-case) name of the function.
+* A list of argument names.
+* A `String` or `Expression` defining the expression that defines the function.
+
+A third option is to define functions as a fold expression with `FunctionRegistry.registerFold`:
+* The (upper-case) name of the function.
+* A `String` or `Expression` referencing variables named `CURR` and `NEXT`.  This will be expanded as scala's fold() function.
+
+#### Defining New First-Class Primitives, Types, and Expressions
+* Any new types should be added as subclasses of `mimir.algebra.Type` (mimir/algebra/Type.scala).  If you add a new type, you will likely also need to add a new PrimitiveValue.  Ensure that all methods in Types.scala are properly populated (Scala will warn you if this is not the case).
+* Any new primitive values should be added as subclasses of `mimir.algebra.PritiveValue` (mimir/algebra/Expression.scala).  If you add a new primitive value class, you should make sure to add a corresponding Type as well.  Ensure that there are no warnings.
+* If you are adding new Expression objects, you will need to add them to the following.  (Scala should warn you if you miss one of these)
+    * mimir.algebra.Eval
+    * mimir.optimizer.SimplifyExpressions
+    * mimir.exec.EvalInlined
+* Even if not adding new expression objects, you may still need to define rules for arithmetic and comparisons (e.g., +, -, >, ≤, etc...).  Logic for both Eval and Simplify expressions lives in the class `Eval.applyArith` and `Eval.applyCmp`.  Then, review the `compile` method and `compileFor*` methods in `mimir.exec.EvalInlined`.
+* Finally, you will need to provide corresponding extensions to the Typechecker.  Review `Typechecker.typeOf` and make sure that all arithmetic, comparisons, etc... are properly defined.  If you are simply adding new arithmetic operations, you may only need to modify `Typechecker.escalate`.
 
 #### Proc Nodes
-
-Rules defined in [Eval](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Eval$.html) are hardcoded and (intentionally) limited to AST node types given in the [mimir.algebra](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/package.html) package.  However, it is useful for other components of Mimir to be able to define new types of AST nodes and evaluation rules.  It would, in principle, be possible to hack them in as Functions, but this makes match operations and constructors more kludgy.  Instead, alongside [Eval](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Eval$.html) is a special type of expression called [Proc](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Proc.html).  A [Proc](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Proc.html) subclass must include rules for both evaluation and type inference.  A good example of a [Proc](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Proc.html) node in action is the [VGTerm](http://doc.odin.cse.buffalo.edu/mimir/mimir/ctables/VGTerm.html) node in [mimir.ctables](http://doc.odin.cse.buffalo.edu/mimir/mimir/ctables/package.html).
+All new evaluation logic should be added in via one of two approaches:
+* Add new first-class primitives (Types, PrimitiveValues, Expressions) to the expression language as described above.
+* Add a new function.
+Sometimes however, a middle ground is required: You want to add an expression that needs special treatment by the typechecker and/or Eval, but defining it as an entirely new primitive in Mimir would make other logic unnecessarily complex. For such instances (which should be incredibly rare), there are Proc objects.  A [Proc](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Proc.html) subclass must include rules for both evaluation and type inference.  A good example of a [Proc](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Proc.html) node in action is the [VGTerm](http://doc.odin.cse.buffalo.edu/mimir/mimir/ctables/VGTerm.html) node in [mimir.ctables](http://doc.odin.cse.buffalo.edu/mimir/mimir/ctables/package.html).
 
 #### Recursion & AST Traversal
 
