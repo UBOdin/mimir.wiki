@@ -71,7 +71,8 @@ A third option is to define functions as a fold expression with `FunctionRegistr
     * mimir.optimizer.SimplifyExpressions
     * mimir.exec.EvalInlined
 * Even if not adding new expression objects, you may still need to define rules for arithmetic and comparisons (e.g., +, -, >, ≤, etc...).  Logic for both Eval and Simplify expressions lives in the class `Eval.applyArith` and `Eval.applyCmp`.  Then, review the `compile` method and `compileFor*` methods in `mimir.exec.EvalInlined`.
-* Finally, you will need to provide corresponding extensions to the Typechecker.  Review `Typechecker.typeOf` and make sure that all arithmetic, comparisons, etc... are properly defined.  If you are simply adding new arithmetic operations, you may only need to modify `Typechecker.escalate`.
+* You will then need to provide corresponding extensions to the Typechecker.  Review `Typechecker.typeOf` and make sure that all arithmetic, comparisons, etc... are properly defined.  If you are simply adding new arithmetic operations, you may only need to modify `Typechecker.escalate`.
+* Finally, make sure that it is possible to access your functionality from SQL-land.  This may require extending the [SQL parser](https://github.com/UBOdin/mimir/blob/master/src/main/java/mimir/parser/JSqlParserCC.jj).  
 
 #### Proc Nodes
 All new evaluation logic should be added in via one of two approaches:
