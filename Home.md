@@ -11,7 +11,3 @@
 * [Hacking on the Web UI](Web_Interface)
 * [Roadmap](Roadmap)
 * [Mimir Concepts](Concepts)
-
-# Ideas
-
-* [UI_Design](UI_Design)
