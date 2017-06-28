@@ -8,5 +8,4 @@
 # Developer Documentation
 
 * [Development Guidelines](Development)
-* [Roadmap](Roadmap)
 * [Mimir Concepts](Concepts)
