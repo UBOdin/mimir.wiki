@@ -75,10 +75,11 @@ A third option is to define functions as a fold expression with `FunctionRegistr
 * Finally, make sure that it is possible to access your functionality from SQL-land.  This may require extending the [SQL parser](https://github.com/UBOdin/mimir/blob/master/src/main/java/mimir/parser/JSqlParserCC.jj).  
 
 #### Proc Nodes
-All new evaluation logic should be added in via one of two approaches:
-* Add new first-class primitives (Types, PrimitiveValues, Expressions) to the expression language as described above.
-* Add a new function.
-Sometimes however, a middle ground is required: You want to add an expression that needs special treatment by the typechecker and/or Eval, but defining it as an entirely new primitive in Mimir would make other logic unnecessarily complex. For such instances (which should be incredibly rare), there are Proc objects.  A [Proc](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Proc.html) subclass must include rules for both evaluation and type inference.  A good example of a [Proc](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Proc.html) node in action is the [VGTerm](http://doc.odin.cse.buffalo.edu/mimir/mimir/ctables/VGTerm.html) node in [mimir.ctables](http://doc.odin.cse.buffalo.edu/mimir/mimir/ctables/package.html).
+If you need to add new logic to Expressions or Eval, 90% of the time you should just add a new Function that does what you want.
+
+Sometimes it will be necessary to an expression type that needs special treatment by the typechecker and/or Eval.  If this is the case, you should add the functionality in correctly, by adding new Expression subclasses, and adding these subclasses to `match` statements throughout the rest of the codebase.  
+
+In very rare cases, there will be something that needs special treatment, but doesn't need to be handled by anything in Mimir other than the Typechecker and Evaluator.  Note that this almost never happens, but for these rare cases, we have Proc objects.  A [Proc](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Proc.html) subclass must include rules for both evaluation and type inference.  A good example of a [Proc](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Proc.html) node in action is the [VGTerm](http://doc.odin.cse.buffalo.edu/mimir/mimir/ctables/VGTerm.html) node in [mimir.ctables](http://doc.odin.cse.buffalo.edu/mimir/mimir/ctables/package.html).
 
 #### Recursion & AST Traversal
 
