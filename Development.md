@@ -49,25 +49,23 @@ Mimir is presently organized into two components:
 * `/scala/mimir`
    * `/Mimir.java` : The console UI for Mimir.  The View in the MVC model.
    * `/Database.java` : The central hub of Mimir.  The Controller in the MVC model.
+   * `/adaptive` : Aspects of Mimir related to adaptive schemas
    * `/algebra` : ASTs for Relational Algebra (Operator), and Primitive-Valued Expressions (Expression)
    * `/ctables` : An abstraction layer for representing, rewriting, and analyzing Virtual C-Tables (see also lenses).
-   * `/lenses` : An implementation of the lens abstraction: A CTable + One or more Models.
-   * `/exec` : Logic for compiling and evaluating queries
+   * `/exec` : Key components of Mimir's execution engine (Compilers, Query Rewriting Systems)
+   * `/gprom` : Integration with GProM
+   * `/lenses` : Implementations of lens abstractions.  See also `/models`
+   * `/models` : Implementations of the models backing lenses
+   * `/optimizer` : Logic for optimizing/rewriting queries and expressions
    * `/parser` : Logic for parsing text expressions
-   * `/sql` : Connectors for interfacing between traditional SQL and Mimir RA
+   * `/plot` : Logic for generating graphs
+   * `/provenance` : Temporary placeholder for functionality required to track provenance (to be replaced by GProM)
+   * `/semistructured` : Logic for working with semistructured data
+   * `/sql` : Connectors for interfacing between traditional SQL and Mimir RA.  Also code for interacting with a backend database (this will move)
+   * `/statistics` : Logic for gathering statistics about the contents and structure of relations.
    * `/util` : Random utility classes.
+   * `/views` : Logic for working with Views
 * `/java/mimir` : Legacy and Connector code for machine learning tools and JSqlParser
-
-#### Mimir-UI
-
-A lot of the code in the Mimir-UI directory is boilerplate, therefore files of significance are listed below:
-
-* `/app`
-   * `/controllers/Application.java` : The jumping off point for web code. Contains `Action`s, functions that are called by the framework to serve web requests according to bindings specified in `/conf/routes`.
-   * `/views` : HTML files embedded with dynamic content generating code that specify the HTML content of responses.
-* `/conf`
-   * `/routes` : Mapping of URIs to Actions defined in controller classes.
-* `/public` : JavaScript, CSS and other resources publicly accessible to clients reside here.
 
 ## FAQ
 
