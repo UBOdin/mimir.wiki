@@ -8,6 +8,5 @@
 # Developer Documentation
 
 * [Development Guidelines](Development)
-* [Hacking on the Web UI](Web_Interface)
 * [Roadmap](Roadmap)
 * [Mimir Concepts](Concepts)
