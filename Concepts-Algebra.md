@@ -29,8 +29,8 @@ A special-case of the [Expression](http://doc.odin.cse.buffalo.edu/mimir/mimir/a
 * [IntPrimitive](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/IntPrimitive.html): A long integer.
 * [FloatPrimitive](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/FloatPrimitive.html): A double-length floating point number.
 * [BoolPrimitive](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/BoolPrimitive.html): True or False
-* [DatePrimitive](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/DatePrimitive.html): A triple: Year, Month, Date
-In compiler terminology, 
+* [DatePrimitive](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/DatePrimitive.html): A (Year, Month, Date) corresponding to the string `'YYYY-MM-DD'`
+* [TimestampPrimitive](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/TimestampPrimitive.html): A (Year, Month, Date, Hour, Minute, Second, MSec) corresponding to the string `'YYYY-MM-DD HH:MM:SS.MSEC'`
 
 
 Another special-case of the [Expression](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Expression.html) type is [Var](http://doc.odin.cse.buffalo.edu/mimir/mimir/algebra/Var.html), which defines a variable (e.g., x in `x+1`).  
