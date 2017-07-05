@@ -18,6 +18,7 @@ expression :=
    | 'CASE' 'WHEN' condition 'THEN' expression ['WHEN' condition 'THEN' expression ['WHEN'...]] 'ELSE' expression 'END'
    | 'CASE' expression 'WHEN' expression 'THEN' expression ['WHEN' expression 'THEN' expression ['WHEN'...]] 'ELSE' expression 'END'
    | 'CAST' '(' expression 'AS' type ')'
+   | 'EXTRACT' '(' field 'FROM' expression ')'
 
 condition := 
    | '(' condition ')'
