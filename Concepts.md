@@ -14,9 +14,13 @@ Below, when we refer to components defined in the database class, we'll mention 
 
 Internally, Mimir represents queries in an adapted form of Codd's [Relational Algebra](https://en.wikipedia.org/wiki/Relational_algebra).  This section overviews the [Abstract Syntax Trees](https://en.wikipedia.org/wiki/Abstract_syntax_tree) or ASTs used to to represent queries and primitive-valued expressions.
 
-#### [Database Miscellany](Concepts-Database)
+#### [Database Programming](Concepts-Database)
 
-This section provides an overview of components of Mimir designed to help wrap around a classical database.
+Mimir internal code needs to be able to interact with the database in a number of ways, from querying the backend, to managing internal Mimir state.  This section outlines the tools that Mimir includes for doing so.
+
+#### [Editing the Parser](Concepts-Parser)
+
+While rare, it may occasionally be necessary to edit the parser to add new SQL commands.  This section details the organization of the parser, and gives some examples of how to properly add new commands.  TLDR: Do not edit any file in `src/main/java/mimir/parser` except for `CCJSqlParser.jj`.
 
 #### [C-Tables and Incomplete Databases](Concepts-CTables)
 
