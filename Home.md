@@ -11,3 +11,7 @@
 
 * [Development Guidelines](Development)
 * [Mimir Concepts](Concepts)
+   * [Relational Algebra and Expressions](Concepts-Algebra)
+   * [Database Programming](Concepts-Database)
+   * [C-Tables and Probabilistic Data](Concepts-CTables)
+   * [Wrapping ML Tools](Concepts-Models)
