@@ -13,5 +13,6 @@
 * [Mimir Concepts](Concepts)
    * [Relational Algebra and Expressions](Concepts-Algebra)
    * [Database Programming](Concepts-Database)
+   * [Editing the Parser](Concepts-Parser)
    * [C-Tables and Probabilistic Data](Concepts-CTables)
    * [Wrapping ML Tools](Concepts-Models)
