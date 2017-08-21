@@ -99,7 +99,7 @@ Document the Mimir rewriting engine's decisions in executing a specified query. 
 
 ------
 
-#PLOT
+# PLOT
 ```
 'PLOT' data_table_name [WITH globalOption][ globalOption][ USING lineSpecification][, lineSpecification];
 
