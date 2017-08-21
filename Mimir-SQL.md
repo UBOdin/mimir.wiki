@@ -96,3 +96,37 @@ Create one of several types of database objects.  `CREATE TABLE` and `CREATE VIE
 'EXPLAIN' query
 ```
 Document the Mimir rewriting engine's decisions in executing a specified query.  Analogous to EXPLAIN in many database engines.
+
+------
+
+#PLOT
+```
+'PLOT' data_table_name [WITH globalOption][ globalOption][ USING lineSpecification][, lineSpecification];
+
+globalOption:=
+|'FORMAT' ('line'|'scatter'|'bar')
+|'PLOTNAME' value
+|'XLABEL' value
+|'YLABEL' value
+|'XMAX' numeric_value
+|'YMAX' numeric_value
+|'XMIN' numeric_value
+|'YMIN' numeric_value
+|'SAVEFORMAT' ('png'|'pdf'|'svg'|'eps')
+|'SAVENAME' value
+|'BARORIENT' ('vertical'|'horizontal')
+|'LEGEND' ('show'|'hide')
+|'LEGENDLOC' ('upper left'|'upper right'|'right'|'lower left'|'lower right'|'center'|'center left'|'center right'|'lower center'|'upper center'|'best')
+
+lineSpecification := '('x_column_name, y_column_name')' [lineValue][lineValue]
+
+lineValue :=
+|'COLOR' ('black'|'blue'|'red'|'yellow'|'green')
+|'STYLE' ('^'|'s'|'o') | ('-'|'--'|':')
+|'WEIGHT' numeric_value
+|'FILTER' column_name'='value
+|'LINENAME' value
+```
+Plot the given data table with any specified global or line settings. 
+The first set of lineValue STYLE options are for scatter plots, while the second set are for line plots.
+The FILTER lineValue option is to allow the x and y values noted in the lineSpecification to be filtered to only contain the x,y values where the column denoted by column_name's values are equal to the specified value.
