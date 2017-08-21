@@ -116,7 +116,8 @@ globalOption:=
 |'SAVENAME' value
 |'BARORIENT' ('vertical'|'horizontal')
 |'LEGEND' ('show'|'hide')
-|'LEGENDLOC' ('upper left'|'upper right'|'right'|'lower left'|'lower right'|'center'|'center left'|'center right'|'lower center'|'upper center'|'best')
+|'LEGENDLOC' ('upper left'|'upper right'|'right'|'lower left'|'lower right'|'center'|
+              'center left'|'center right'|'lower center'|'upper center'|'best')
 
 lineSpecification := '('x_column_name, y_column_name')' [lineValue][lineValue]
 
