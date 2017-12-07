@@ -81,3 +81,11 @@ The DiScala/Abadi adaptive schema generator implements a schema normalization te
 'CREATE' 'ADAPTIVE' 'SCHEMA' schemaName 'AS' query 'WITH' 'DISCALA_ABADI' '(' ')'
 ```
 
+## DETECT_HEADER
+
+The Detect Header adaptive schema generator detects if a loaded CSV file has a header or not. The table is initially loaded into the database assuming that it has no header. The DETECT_HEADER adaptive schema takes a sample of size N from the data and checks the similarity of tuples(2 to N) with the first tuple to determine if the first tuple is a header row or not.
+
+```
+'CREATE' 'ADAPTIVE' 'SCHEMA' schemaName 'AS' query 'WITH' 'DETECT_HEADER' '(' ')'
+```
+
