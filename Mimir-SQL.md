@@ -37,7 +37,7 @@ Mimir generally supports most SQL92 features in `SELECT` queries.  Mimir's suppo
 
 # ANALYZE
 ```
-'ANALYZE' [[column 'IN'] rowid 'OF'] query
+'ANALYZE' ['WITH ASSIGNMENTS'] [[column 'IN'] rowid 'OF'] query
 ```
 Explain an uncertainty annotation for the specified relation, row, or cell.  
 * **neither rowid or column**: List all sources of uncertainty that might affect the table.
@@ -45,6 +45,8 @@ Explain an uncertainty annotation for the specified relation, row, or cell.
 * **rowid + column**: List all sources of uncertainty that might affect the value of the specified cell.
 
 To obtain the `rowid` for a given row of a query, add the `ROWID()` function to the query's outermost `SELECT`.  Alternatively, just write a select query that produces a single row and you'll get the same effect.
+
+Add the `WITH ASSIGNMENTS` option to get a list of prioritized cleaning tasks.
 
 ------
 
