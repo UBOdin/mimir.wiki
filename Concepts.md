@@ -18,6 +18,13 @@ Internally, Mimir represents queries in an adapted form of Codd's [Relational Al
 
 Mimir internal code needs to be able to interact with the database in a number of ways, from querying the backend, to managing internal Mimir state.  This section outlines the tools that Mimir includes for doing so.
 
+#### [Unified Statistics Tools](Concepts-Statistics)
+
+A number of components of Mimir share the need for obtaining certain kinds of statistics or summary structures of tables in the backend database.  The functionality needed to assemble these can be found in the `mimir.statistics` package. 
+* An (approximate) Functional Dependency graph for a de-normalized table.
+* Detecting columns that are likely to represent sequential identifiers for data (i.e., that are likely to define an ordering over the table).
+
+
 #### [Editing the Parser](Concepts-Parser)
 
 While rare, it may occasionally be necessary to edit the parser to add new SQL commands.  This section details the organization of the parser, and gives some examples of how to properly add new commands.  TLDR: Do not edit any file in `src/main/java/mimir/parser` except for `CCJSqlParser.jj`.
