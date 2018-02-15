@@ -58,11 +58,11 @@ The key repair lens is analogous to `SELECT DISTINCT`, but more like a group-by 
 The geocoding lens geocodes addresses to gps coordinates.
 
 ```
-'CREATE' 'LENS' name 'AS' query 'WITH' 'GEOCODING' '(' HOUSE_NUMBER(STRNUMBER_COL),
-		STREET(STRNAME_COL),
-		CITY(CITY_COL),
-		STATE(STATE_COL),
-		GEOCODER(GEOCODER_NAME) ')'
+'CREATE' 'LENS' name 'AS' query 'WITH' 'GEOCODING' '(' 'HOUSE_NUMBER('STRNUMBER_COL')',
+		'STREET('STRNAME_COL')',
+		'CITY('CITY_COL')',
+		'STATE('STATE_COL')',
+		'GEOCODER('GEOCODER_NAME')' ')'
 ```
 
 * **`HOUSE_NUMBER(STRNUMBER_COL)`**: STRNUMBER_COL is the name of an attribute that contains the house number.
