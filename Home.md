@@ -1,6 +1,5 @@
 # User Documentation
 
-* [Mimir Overview](http://mimirdb.info/whitepaper.html)
 * Using Mimir
    * [SQL Reference](Mimir-SQL)
    * [Function Reference](Functions)
