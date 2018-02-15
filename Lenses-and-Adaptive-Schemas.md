@@ -65,11 +65,11 @@ The geocoding lens geocodes addresses to gps coordinates.
 		GEOCODER(GEOCODER_NAME) ')'
 ```
 
-* ** `HOUSE_NUMBER(STRNUMBER_COL)` ***: STRNUMBER_COL is the name of an attribute that contains the house number.
-* ** `STREET(STRNAME_COL)` ***: STRNAME_COL is the name of an attribute that contains the street name.
-* ** `CITY(CITY_COL)` ***: CITY_COL is the name of an attribute that contains the city name.
-* ** `STATE(STATE_COL)` ***: STATE_COL is the name of an attribute that contains the state name.
-* ** `GEOCODER(GEOCODER_NAME)` ***: GEOCODER_NAME is a string specifying the geocodes to use: (GOOGLE, OSM)
+* **`HOUSE_NUMBER(STRNUMBER_COL)`**: STRNUMBER_COL is the name of an attribute that contains the house number.
+* **`STREET(STRNAME_COL)`**: STRNAME_COL is the name of an attribute that contains the street name.
+* **`CITY(CITY_COL)`**: CITY_COL is the name of an attribute that contains the city name.
+* **`STATE(STATE_COL)`**: STATE_COL is the name of an attribute that contains the state name.
+* **`GEOCODER(GEOCODER_NAME)`**: GEOCODER_NAME is a string specifying the geocodes to use: (GOOGLE, OSM)
 
 
 # Adaptive Schemas
