@@ -53,6 +53,25 @@ The key repair lens is analogous to `SELECT DISTINCT`, but more like a group-by 
     * `ENABLE(FAST_PATH)`: an experimental optimization that precaches a list of already unique keys. When the data is already mostly clean, this can significantly improve query performance.
 
 
+## GEOCODING 
+
+The geocoding lens geocodes addresses to gps coordinates.
+
+```
+'CREATE' 'LENS' name 'AS' query 'WITH' 'GEOCODING' '(' HOUSE_NUMBER(STRNUMBER_COL),
+		STREET(STRNAME_COL),
+		CITY(CITY_COL),
+		STATE(STATE_COL),
+		GEOCODER(GEOCODER_NAME) ')'
+```
+
+* ** `HOUSE_NUMBER(STRNUMBER_COL)` ***: STRNUMBER_COL is the name of an attribute that contains the house number.
+* ** `STREET(STRNAME_COL)` ***: STRNAME_COL is the name of an attribute that contains the street name.
+* ** `CITY(CITY_COL)` ***: CITY_COL is the name of an attribute that contains the city name.
+* ** `STATE(STATE_COL)` ***: STATE_COL is the name of an attribute that contains the state name.
+* ** `GEOCODER(GEOCODER_NAME)` ***: GEOCODER_NAME is a string specifying the geocodes to use: (GOOGLE, OSM)
+
+
 # Adaptive Schemas
 
 Adaptive schemas dynamically shred some input data, dynamically creating new relational tables that provide an easier-to-digest, more representative view on your data.  Like Lenses, the shredding process relies on guesses.  To explore and interact with the views, you can use Mimir's system catalog tables.
@@ -88,4 +107,3 @@ The Detect Header adaptive schema generator detects if a loaded CSV file has a h
 ```
 'CREATE' 'ADAPTIVE' 'SCHEMA' schemaName 'AS' query 'WITH' 'DETECT_HEADER' '(' ')'
 ```
-
