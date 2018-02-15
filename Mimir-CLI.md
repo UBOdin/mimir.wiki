@@ -46,7 +46,8 @@ mimir> SELECT * FROM SYS_ATTRS WHERE TABLE_NAME = 'HOME';
 
 There are some errors in the data.  For example, there are a bunch of missing values and a bunch of '-999' values.  To fix these, Mimir provides cleaning tools called [Lenses](Lenses and Adaptive Schemas).  Let's get rid of the errors and missing values:
 ```
-mimir> CREATE LENS home_cleaned AS SELECT * FROM home WHERE USING MISSING_VALUE(den >= 0, basement >= 0, outside >= 0, office >= 0);
+mimir> CREATE LENS home_cleaned AS SELECT * FROM home 
+       USING MISSING_VALUE(den >= 0, basement >= 0, outside >= 0, office >= 0);
 ```
 
 As you do this, Mimir will make some educated guesses about how to fix the data in question.  When you look at this data, Mimir warns you when you're looking at data that it had to guess about.
