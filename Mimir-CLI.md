@@ -21,7 +21,7 @@ Run it with
 $> java -jar Mimir.jar [options]
 ```
 
-#### Getting started
+## Getting started
 
 Grab a CSV data file.  For example:
 ```
