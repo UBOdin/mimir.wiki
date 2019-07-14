@@ -14,8 +14,8 @@ SchemaProviders are generally managed by `mimir.data.SystemCatalog`, which provi
 * `provider(providerName: ID|Name): (ID, SchemaProvider)
 Methods can be used with `mimir.algebra.ID` (always case-sensitive) or `sparsity.Name` (optionally case-sensitive if quoted = true).  
 
-## BulkStorageProvider
-Some `SchemaProvider`s can also be used to persist tables for later use (e.g., for View Materialization or `CREATE TABLE AS SELECT`).  As of the time of this writing, that includes `SparkSchemaProvider` and `LoadedTables`.  BulkStorageProviders are SchemaProviders that also implement the optional `BulkStorageProvider` trait.  Generally, one BulkStorageProvider is marked as "preferred" (`SparkSchemaProvider` if available and `LoadedTables` otherwise).  This provider can be obtained by SystemCatalog's `bulkSchemaProvider(): (SchemaProvider with BulkStorageProvider)` method.
+## MaterializedTableProvider
+Some `SchemaProvider`s can also be used to persist tables for later use (e.g., for View Materialization or `CREATE TABLE AS SELECT`).  As of the time of this writing, that includes `SparkSchemaProvider` and `LoadedTables`.  MaterializedTableProvider are SchemaProviders that also implement the optional `MaterializedTableProvider` trait.  Generally, one MaterializedTableProvider is marked as "preferred" (`SparkSchemaProvider` if available and `LoadedTables` otherwise).  This provider can be obtained by SystemCatalog's `materializedTableProvider(): (SchemaProvider with MaterializedTableProvider)` method.
 
 ## Defining a SchemaProvider
 The [SchemaProvider](https://github.com/UBOdin/mimir/blob/master/src/main/scala/mimir/data/SchemaProvider.scala) trait provides an abstraction for components that need to define queriable tables.  A SchemaProvider must define three methods.  The first two provide basic information:
