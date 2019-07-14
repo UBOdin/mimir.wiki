@@ -11,6 +11,7 @@
 * [Development Guidelines](Development)
 * [Mimir Concepts](Concepts)
    * [Relational Algebra and Expressions](Concepts-Algebra)
+   * [Case Sensitivity](Concepts-NameAndID)
    * [Database Programming](Concepts-Database)
    * [SchemaProviders](Concepts-SchemaProvider)
    * [Editing the Parser](Concepts-Parser)
