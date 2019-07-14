@@ -8,4 +8,5 @@ When initialization of a class object needs to be decoupled from allocation (e.g
 Some parts of the code iteratively apply a sequence of transformations to a value.  For example, [Compiler](https://github.com/UBOdin/mimir/blob/master/src/main/scala/mimir/exec/Compiler.scala#L58)'s `deploy` method conditionally applies several transformations to the `oper` object.  `val`-based alternatives are generally inferior:
 - Unique names for the variable at every stage: Every time you add a new stage, you need to remember to update names both before and after the new stage.  This has caused numerous bugs.
 - A big giant match statement: Exponential code complexity with tons of repetition.
-This is a case where `var` is preferred.
+
+Staged transformations are a case where `var` is preferred.
