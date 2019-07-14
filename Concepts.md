@@ -23,7 +23,7 @@ Tables accessible to Mimir are defined through an abstraction called SchemaProvi
 
 #### [Editing the Parser](Concepts-Parser)
 
-While rare, it may occasionally be necessary to edit the parser to add new SQL commands.  This section details the organization of the parser, and gives some examples of how to properly add new commands.  TLDR: Do not edit any file in `src/main/java/mimir/parser` except for `CCJSqlParser.jj`.
+It may occasionally be necessary to edit the parser to add new SQL commands.  This section provides a high-level overview of the FastParse library and discusses common gotchas that arise during adding new commands to the parser.
 
 #### [Unified Statistics Tools](Concepts-Statistics)
 
