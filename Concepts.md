@@ -19,7 +19,7 @@ Mimir internal code needs to be able to interact with the database in a number o
 
 #### [SchemaProviders](Concepts-SchemaProvider)
 
-Tables accessible to Mimir are defined through an abstraction called SchemaProvider.  This section discusses defining schema providers.
+Tables accessible to Mimir are defined through an abstraction called SchemaProvider.  This section discusses querying the SystemCatalog, and for defining new SchemaProviders.
 
 #### [Editing the Parser](Concepts-Parser)
 
