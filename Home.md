@@ -15,5 +15,6 @@
    * [Database Programming](Concepts-Database)
    * [SchemaProviders](Concepts-SchemaProvider)
    * [Editing the Parser](Concepts-Parser)
+   * [Database Statistics](Concepts-Statistics)
    * [C-Tables and Probabilistic Data](Concepts-CTables)
    * [Wrapping ML Tools](Concepts-Models)
