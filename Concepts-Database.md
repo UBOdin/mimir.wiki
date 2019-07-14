@@ -21,8 +21,10 @@ We're working on a DSL to make writing these queries a little easier.
 #### Results and Caching
 The `results` object will be valid only within the block passed to `db.query()`.  You can return results from it, but any subsequent calls on results will fail with the error: 
 
+```
    Attempting to read from closed iterator.  This is probably because you're trying to return 
    an unmaterialized iterator from Database.query
+```
 
 **TLDR**: If you see this happening, check to see if you're returning any collections outside of a query block and use `toIndexedSeq` to create a materialized version of the collection before it leaves the query block.
 
