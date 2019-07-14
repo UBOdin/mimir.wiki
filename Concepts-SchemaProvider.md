@@ -29,4 +29,4 @@ The remaining method instantiates the table.  Sub-traits of SchemaProvider provi
 * `LogicalPlanSchemaProvider` defines tables as Spark Logical Plans.  The `logicalplan(table: ID): LogicalPlan` method should return the logical plan for the table.  Note, the LogicalPlan's output is expected to include a column named `ROWID` that contains a unique, stable identifier for each row.  [RowIndexPlan](https://github.com/UBOdin/mimir/blob/master/src/main/scala/mimir/exec/spark/RowIndexPlan.scala) is a convenience operator that attaches this identifier. 
 
 ## Additional Reference
-* [Ticket #321: Migrate table definitions from Hive to Mimir Metadata](https://github.com/UBOdin/mimir/issues/321)
+* [Ticket #321: Migrate table definitions from Hive to Mimir Metadata](https://github.com/UBOdin/mimir/issues/321): A journal-style record of the design process of the SchemaProvider infrastructure.
